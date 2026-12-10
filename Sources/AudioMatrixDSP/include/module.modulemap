@@ -1,0 +1,6 @@
+module AudioMatrixDSP {
+    header "AudioMatrixDSP.h"
+    export *
+    link framework "CoreAudio"
+    link framework "AudioToolbox"
+}

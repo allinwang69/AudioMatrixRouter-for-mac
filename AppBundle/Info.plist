@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_TW</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>zh_TW</string>
+        <string>en</string>
+    </array>
+    <key>CFBundleDisplayName</key>
+    <string>Audio Matrix Router</string>
+    <key>CFBundleExecutable</key>
+    <string>AudioMatrixRouter</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.example.AudioMatrixRouter</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>AudioMatrixRouter</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon.icns</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.14.0</string>
+	<key>CFBundleVersion</key>
+	<string>216</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Audio Matrix Router 需要擷取你選擇的 App 音訊，才能即時改送至硬體輸出或 routing matrix。</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Audio Matrix Router 需要讀取你選擇的硬體音訊輸入，才能送入動態 routing matrix。</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Audio Matrix Router 需要在你的內網提供受保護的遠端 Router Master 與 Matrix 控制頁面。</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Audio Matrix Router prototype</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+</dict>
+</plist>

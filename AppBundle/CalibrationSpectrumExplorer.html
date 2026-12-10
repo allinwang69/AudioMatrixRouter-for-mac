@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Matrix Router · Calibration Spectrum Explorer</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --chart-5: #dc2626;
+      --chart-6: #0891b2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --background: #0f1115;
+        --card: #181b21;
+        --content: #22262f;
+        --border: #2f3542;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #272c38;
+        --secondary-foreground: #e2e8f0;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #60a5fa;
+        --chart-2: #34d399;
+        --chart-3: #fbbf24;
+        --chart-4: #c084fc;
+        --chart-5: #f87171;
+        --chart-6: #22d3ee;
+      }
+    }
+    :root.dark {
+      color-scheme: dark;
+      --background: #0f1115;
+      --card: #181b21;
+      --content: #22262f;
+      --border: #2f3542;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #272c38;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #c084fc;
+      --chart-5: #f87171;
+      --chart-6: #22d3ee;
+    }
+    :root.light { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--background); color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Helvetica Neue", sans-serif;
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; color: inherit; background: transparent; border: 1px solid transparent; }
+    table { border-collapse: collapse; width: 100%; }
+    canvas { display: block; width: 100%; touch-action: none; }
+    input[type="range"], input[type="checkbox"] { accent-color: var(--primary); }
+
+    .tab-btn, .xch-btn, .xscope-btn, .bmode-btn, .bgrp-btn, .preset-btn, .bank-pill, #theme-toggle, #lang-toggle {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .hidden { display: none !important; }
+    .max-w-6xl { max-width: 72rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .m-0 { margin: 0; }
+    .p-0 { padding: 0; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .inline-block { display: inline-block; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-x-3 { column-gap: 0.75rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
+    .w-3 { width: 0.75rem; }
+    .h-3 { height: 0.75rem; }
+    .w-16 { width: 4rem; }
+    .w-full { width: 100%; }
+    .min-w-\[220px\] { min-width: 220px; }
+    .min-h-\[24px\] { min-height: 24px; }
+    .overflow-x-auto { overflow-x: auto; }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .divide-y > * + * { border-top: 1px solid var(--border); }
+    .divide-\[var\(--border\)\] > * + * { border-color: var(--border); }
+
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--content\)\] { background-color: var(--content); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+
+    .text-xs { font-size: 12px; line-height: 1.45; }
+    .text-sm { font-size: 14px; line-height: 1.45; }
+    .text-lg { font-size: 18px; line-height: 1.35; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", sans-serif; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tracking-tight { letter-spacing: -0.015em; }
+    .leading-relaxed { line-height: 1.6; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .opacity-40 { opacity: 0.4; }
+    .line-through { text-decoration: line-through; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-crosshair { cursor: crosshair; }
+    .cursor-not-allowed { cursor: not-allowed; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] p-0 m-0">
+  <div id="app-root" class="max-w-6xl mx-auto px-4 py-5 space-y-4">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 id="hdr-title" class="text-lg font-semibold tracking-tight text-[var(--foreground)]"></h1>
+          <p id="hdr-sub" class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
+          <span id="hdr-badge-bank" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          <span id="hdr-badge-sub" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          <span id="hdr-badge-time" class="px-2.5 py-1 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]"></span>
+          <button id="lang-toggle" type="button" class="px-2.5 py-1 rounded-md bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer font-sans" title="Switch language / 切換語言">EN</button>
+          <button id="theme-toggle" type="button" class="px-2.5 py-1 rounded-md bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer font-sans"></button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div id="kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+
+      <!-- Tabs -->
+      <nav class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border)]" role="tablist">
+        <button data-tab="xover" role="tab" id="tab-lbl-xover" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"></button>
+        <button data-tab="lfe" role="tab" id="tab-lbl-lfe" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"></button>
+        <button data-tab="bank" role="tab" id="tab-lbl-bank" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"></button>
+        <button data-tab="level" role="tab" id="tab-lbl-level" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"></button>
+        <button data-tab="inband" role="tab" id="tab-lbl-inband" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"></button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: CROSSOVER -->
+    <section id="panel-xover" class="space-y-4">
+      <div id="xover-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]"></div>
+      <div id="xover-body" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="xover-ch-lbl" class="text-xs font-medium text-[var(--muted-foreground)]"></span>
+            <div id="xover-ch-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+            <span id="xover-src-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label id="lbl-old-sum" class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-old-sum" type="checkbox" checked />
+              <span id="txt-old-sum"></span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-skip60" type="checkbox" checked />
+              <span id="txt-skip60"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Interactive Delay & Polarity Simulator -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="sim-header-lbl" class="font-medium text-[var(--foreground)]"></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="preset-cur" type="button" class="preset-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer"></button>
+              <button id="preset-opt" type="button" class="preset-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer"></button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="xover-scope-lbl" class="text-[var(--muted-foreground)]"></span>
+              <div id="xover-scope-buttons" class="flex flex-wrap items-center gap-1"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <label class="flex items-center gap-2 flex-1 min-w-[220px]">
+              <span class="text-[var(--muted-foreground)] whitespace-nowrap">SUB Delay</span>
+              <input id="sim-delay" type="range" min="0" max="30" step="0.01" value="0" class="flex-1" />
+              <span id="sim-delay-val" class="font-mono tabular-nums font-semibold w-16 text-right">0.00 ms</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="sim-pol" type="checkbox" />
+              <span id="sim-pol-lbl" class="font-medium"></span>
+            </label>
+            <div id="sim-metrics" class="font-mono tabular-nums text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Magnitude Canvas -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="xover-mag-title" class="font-medium"></span>
+            <span id="xover-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="leg-xover-mag" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+          <canvas id="cv-xover-mag" data-h="285" style="height:285px"></canvas>
+        </div>
+
+        <!-- Bottom Dual Canvas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)]">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="xover-ph-title" class="font-medium"></span>
+              <span id="xover-ph-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="leg-xover-phase" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+            <canvas id="cv-xover-phase" data-h="215" style="height:215px"></canvas>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="xover-sweep-title" class="font-medium"></span>
+              <span id="xover-sweep-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="leg-xover-sweep" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+            <canvas id="cv-xover-sweep" data-h="215" style="height:215px" class="cursor-crosshair"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LFE -->
+    <section id="panel-lfe" class="hidden space-y-4">
+      <div id="lfe-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]"></div>
+      <div id="lfe-body" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="lfe-title" class="text-sm font-semibold"></h2>
+            <p id="lfe-note" class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label id="lfe-lbl-oldB" class="flex items-center gap-1.5 cursor-pointer select-none"><input id="lfe-s-oldB" type="checkbox" checked /><span id="lfe-txt-oldB"></span></label>
+            <label id="lfe-lbl-newB" class="flex items-center gap-1.5 cursor-pointer select-none"><input id="lfe-s-newB" type="checkbox" checked /><span id="lfe-txt-newB"></span></label>
+            <label id="lfe-lbl-after" class="flex items-center gap-1.5 cursor-pointer select-none"><input id="lfe-s-after" type="checkbox" checked /><span id="lfe-txt-after"></span></label>
+          </div>
+          <span id="lfe-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="leg-lfe-room" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+        <canvas id="cv-lfe-room" data-h="255" style="height:255px"></canvas>
+
+        <div class="pt-3 border-t border-[var(--border)] space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="lfe-fir-title" class="font-medium"></span>
+            <span id="lfe-fir-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="leg-lfe-fir" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+          <canvas id="cv-lfe-fir" data-h="200" style="height:200px"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FULL FIR BANK -->
+    <section id="panel-bank" class="hidden space-y-4">
+      <div id="bank-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]"></div>
+      <div id="bank-body" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button data-bmode="fir" type="button" id="bmode-fir" class="bmode-btn px-2.5 py-1 rounded-md font-medium border cursor-pointer"></button>
+            <button data-bmode="pre" type="button" id="bmode-pre" class="bmode-btn px-2.5 py-1 rounded-md font-medium border cursor-pointer"></button>
+            <button data-bmode="post" type="button" id="bmode-post" class="bmode-btn px-2.5 py-1 rounded-md font-medium border cursor-pointer"></button>
+            <button data-bmode="after" type="button" id="bmode-after" class="bmode-btn px-2.5 py-1 rounded-md font-medium border cursor-pointer"></button>
+          </div>
+          <div id="bank-group-buttons" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+        <div id="bank-pills" class="flex flex-wrap gap-1.5 text-xs"></div>
+        <div class="space-y-1.5">
+          <div id="bank-subtitle" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="bank-hover" class="min-h-[24px] flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
+        </div>
+        <canvas id="cv-bank" data-h="325" style="height:325px"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 4: LEVEL MATCHING -->
+    <section id="panel-level" class="hidden space-y-4">
+      <div id="level-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]"></div>
+      <div id="level-body" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="zoom-title" class="text-sm font-semibold"></h2>
+            <span id="zoom-hover" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+          </div>
+          <p id="zoom-sub" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          <div id="leg-zoom" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+          <canvas id="cv-zoom" data-h="255" style="height:255px"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)]">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="trims-title" class="font-medium"></span>
+              <span id="trims-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="leg-trims" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+            <canvas id="cv-trims" data-h="230" style="height:230px"></canvas>
+          </div>
+          <div class="space-y-2">
+            <div id="pink-title" class="text-xs font-medium"></div>
+            <div id="pink-empty" class="hidden rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs text-[var(--muted-foreground)]"></div>
+            <div id="pink-table-wrap" class="overflow-x-auto rounded-lg border border-[var(--border)]">
+              <table class="w-full text-xs font-mono tabular-nums">
+                <thead id="thead-pink" class="bg-[var(--content)] text-[var(--muted-foreground)]"></thead>
+                <tbody id="tbl-pink" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+            <p id="pink-note" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: C vs LFE IN-BAND -->
+    <section id="panel-inband" class="hidden space-y-4">
+      <div id="inband-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]"></div>
+      <div id="inband-body" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="inband-title" class="text-sm font-semibold"></h2>
+            <p id="inband-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed"></p>
+          </div>
+          <span id="inband-badge" class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] whitespace-nowrap"></span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="leg-inband" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"></div>
+            <span id="inband-hover" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+          </div>
+          <canvas id="cv-inband" data-h="255" style="height:255px"></canvas>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+          <table class="w-full text-xs font-mono tabular-nums">
+            <thead id="thead-inband" class="bg-[var(--content)] text-[var(--muted-foreground)]"></thead>
+            <tbody id="tbl-inband" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+/*__AMR_SPECTRUM_DATA_START__*/
+const DATA = {"bank":{"ch":[],"f":[]},"inband":null,"lfe":null,"meta":{"bankID":"—","bankIDEn":"—","bankIDZh":"—","bankPreTrimDB":null,"generatedAt":"","kpis":[],"lang":"zh-Hant","profileName":"Sample Profile","sampleRate":96000,"subSummary":"Not Configured","subSummaryEn":"Not Configured","subSummaryZh":"尚未設定","tapCount":0},"xover":null,"zoom":{"ch":[],"f":[],"pink":[],"trims":[]}};
+/*__AMR_SPECTRUM_DATA_END__*/
+
+let LANG = (DATA.meta && DATA.meta.lang === 'en-US') ? 'en-US' : 'zh-Hant';
+function isEn() { return LANG === 'en-US'; }
+function tr(zh, en) { return isEn() ? en : zh; }
+function pick(obj, key, fb = '') {
+  if (!obj) return fb;
+  const v = isEn() ? (obj[key + 'En'] ?? obj[key]) : (obj[key + 'Zh'] ?? obj[key]);
+  return v != null ? v : fb;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function detectLightMode(cs) {
+  const de = document.documentElement;
+  if (de.classList.contains('light') || de.dataset.theme === 'light') return true;
+  if (de.classList.contains('dark') || de.dataset.theme === 'dark') return false;
+  const bg = (cs.getPropertyValue('--background') || '').trim();
+  if (bg) {
+    const m = bg.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) {
+      let hex = m[1];
+      if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+      const r = parseInt(hex.slice(0,2),16), g = parseInt(hex.slice(2,4),16), b = parseInt(hex.slice(4,6),16);
+      return (0.299*r + 0.587*g + 0.114*b) > 140;
+    }
+    const rgb = bg.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+    if (rgb) return (0.299*(+rgb[1]) + 0.587*(+rgb[2]) + 0.114*(+rgb[3])) > 140;
+  }
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+}
+
+function theme() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+  const isLight = detectLightMode(cs);
+  return {
+    fg: g('--foreground', isLight ? '#18181b' : '#f4f4f5'),
+    muted: g('--muted-foreground', isLight ? '#52525b' : '#a1a1aa'),
+    border: g('--border', isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)'),
+    card: g('--card', isLight ? '#ffffff' : '#181b21'),
+    content: g('--content', isLight ? '#f4f4f5' : '#27272a'),
+    c1: g('--chart-1', '#3b82f6'),
+    c2: g('--chart-2', '#10b981'),
+    c3: g('--chart-3', '#f59e0b'),
+    c4: g('--chart-4', '#a855f7'),
+    c5: g('--chart-5', '#ef4444'),
+    c6: g('--chart-6', '#06b6d4'),
+    success: g('--success', '#16a34a'),
+    warning: g('--warning', '#d97706'),
+    error: g('--error', '#dc2626'),
+    primary: g('--primary', '#2563eb'),
+    isLight
+  };
+}
+
+function bankPalette(t) {
+  return [t.c1, t.c2, t.c3, t.c5, t.c4, '#ec4899', t.c6, '#14b8a6', '#84cc16', '#f97316'];
+}
+
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(240, Math.floor(rect.width || (cv.parentElement && cv.parentElement.clientWidth) || 600));
+  const h = parseInt(cv.dataset.h, 10) || 240;
+  if (cv.style.height !== h + 'px') cv.style.height = h + 'px';
+  const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+  if (cv.width !== tw) cv.width = tw;
+  if (cv.height !== th) cv.height = th;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { cv, ctx, w, h };
+}
+
+function renderLegend(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = items.map(it => {
+    const op = it.dim ? 'opacity-40 line-through' : '';
+    let swatch;
+    if (it.box) {
+      swatch = `<span class="inline-block w-3 h-3 rounded-sm shrink-0" style="background:${it.color};opacity:${it.alpha ?? 1};border:${it.border || 'none'}"></span>`;
+    } else {
+      const dash = it.dash ? `stroke-dasharray="${it.dash.join(' ')}"` : '';
+      const sw = it.w || 2.2;
+      swatch = `<svg width="18" height="10" class="shrink-0" aria-hidden="true"><line x1="0" y1="5" x2="18" y2="5" stroke="${it.color}" stroke-width="${sw}" ${dash} /></svg>`;
+    }
+    return `<span class="inline-flex items-center gap-1.5 text-[var(--foreground)] ${op}">${swatch}<span>${esc(it.label)}</span></span>`;
+  }).join('');
+}
+
+function niceRange(arrays, defMin, defMax, step, pad = 2, clampMin = -120, clampMax = 40) {
+  let lo = Infinity, hi = -Infinity;
+  for (const arr of arrays) {
+    if (!arr) continue;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (v != null && isFinite(v)) {
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+  }
+  if (!isFinite(lo) || !isFinite(hi)) return { yMin: defMin, yMax: defMax };
+  const yMin = Math.max(clampMin, Math.min(defMin, Math.floor((lo - pad) / step) * step));
+  const yMax = Math.min(clampMax, Math.max(defMax, Math.ceil((hi + pad) / step) * step));
+  return { yMin, yMax: yMax <= yMin ? yMin + step * 2 : yMax };
+}
+
+function drawLogGrid(ctx, w, h, pad, fMin, fMax, yMin, yMax, yStep, xTicks, t, yUnit = 'dB') {
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const logMin = Math.log10(fMin), logSpan = Math.log10(fMax) - logMin;
+  const xOf = f => pad.l + ((Math.log10(f) - logMin) / logSpan) * pw;
+  const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+  ctx.save();
+  ctx.strokeStyle = t.border;
+  ctx.lineWidth = 1;
+  ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = t.muted;
+
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-6; y += yStep) {
+    const py = Math.round(yOf(y)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const lbl = (y > 0 && yMin < 0 ? '+' : '') + y.toFixed(0);
+    ctx.fillText(lbl, pad.l - 6, py);
+  }
+
+  let lastLblX = -1e9;
+  for (const f of xTicks) {
+    if (f < fMin - 1e-6 || f > fMax + 1e-6) continue;
+    const px = Math.round(xOf(f)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+    const txt = f >= 1000 ? (f % 1000 === 0 ? (f / 1000) + 'k' : (f / 1000).toFixed(1) + 'k') : String(f);
+    if (px - lastLblX >= 36 && px <= w - pad.r + 1.5) {
+      ctx.textAlign = (px - pad.l < 14) ? 'left' : (w - pad.r - px < 18 ? 'right' : 'center');
+      ctx.textBaseline = 'top';
+      ctx.fillText(txt, px, h - pad.b + 6);
+      lastLblX = px;
+    }
+  }
+
+  ctx.strokeStyle = t.border;
+  ctx.strokeRect(pad.l + 0.5, pad.t + 0.5, pw, ph);
+  ctx.fillStyle = t.muted;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText(yUnit, pad.l - 6, pad.t - 9);
+  ctx.restore();
+  return { xOf, yOf, pw, ph, rect: { l: pad.l, t: pad.t, w: pw, h: ph } };
+}
+
+function drawSeries(ctx, freqs, vals, xOf, yOf, plotRect, color, opts = {}) {
+  const { width = 2, dash = [], wrapBreak = false } = opts;
+  if (!vals || !freqs) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(plotRect.l, plotRect.t, plotRect.w, plotRect.h);
+  ctx.clip();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  let started = false, prevV = null;
+  for (let i = 0; i < freqs.length; i++) {
+    const v = vals[i];
+    if (v == null || !isFinite(v)) { started = false; prevV = null; continue; }
+    const x = xOf(freqs[i]);
+    const y = yOf(v);
+    if (!started || (wrapBreak && prevV != null && Math.abs(v - prevV) > 180)) {
+      ctx.moveTo(x, y);
+      started = true;
+    } else {
+      ctx.lineTo(x, y);
+    }
+    prevV = v;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHoverCrosshairAndDots(ctx, px, plotRect, dots, t) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(plotRect.l, plotRect.t, plotRect.w, plotRect.h);
+  ctx.clip();
+  ctx.strokeStyle = t.muted;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(px, plotRect.t);
+  ctx.lineTo(px, plotRect.t + plotRect.h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  for (const d of dots) {
+    if (d.y == null || !isFinite(d.y)) continue;
+    ctx.beginPath();
+    ctx.arc(px, d.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = t.card;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function wrapDeg(d) { return ((d + 180) % 360 + 360) % 360 - 180; }
+function fmtSigned(v, dec = 2) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(dec); }
+function fmtNum(v, dec = 2) { return v < 0 ? '−' + Math.abs(v).toFixed(dec) : v.toFixed(dec); }
+function polWord(inv) { return inv ? tr('反相', 'Inverted') : tr('正相', 'Normal'); }
+
+// --- Dynamic State ---
+const xoverChannels = (DATA.xover && Array.isArray(DATA.xover.channels)) ? DATA.xover.channels : [];
+const hasXover = xoverChannels.length > 0 && DATA.xover && Array.isArray(DATA.xover.f) && DATA.xover.f.length > 0;
+const hasLFE = !!(DATA.lfe && Array.isArray(DATA.lfe.f) && DATA.lfe.f.length > 0 && (DATA.lfe.newB || DATA.lfe.after || DATA.lfe.oldB || DATA.lfe.newF));
+const bankChs = (DATA.bank && Array.isArray(DATA.bank.ch)) ? DATA.bank.ch : [];
+const hasBank = bankChs.length > 0 && DATA.bank && Array.isArray(DATA.bank.f) && DATA.bank.f.length > 1;
+const hasAfterBank = bankChs.some(c => Array.isArray(c.after) && c.after.length > 0);
+const zoomChs = (DATA.zoom && Array.isArray(DATA.zoom.ch)) ? DATA.zoom.ch : [];
+const zoomTrims = (DATA.zoom && Array.isArray(DATA.zoom.trims)) ? DATA.zoom.trims : [];
+const zoomPink = (DATA.zoom && Array.isArray(DATA.zoom.pink)) ? DATA.zoom.pink : [];
+const hasLevel = zoomChs.length > 0 || zoomTrims.length > 0 || zoomPink.length > 0;
+const hasInBand = !!(DATA.inband && Array.isArray(DATA.inband.bands) && DATA.inband.bands.length > 0);
+
+let activeTab = hasXover ? 'xover' : (hasLFE ? 'lfe' : (hasBank ? 'bank' : (hasLevel ? 'level' : 'inband')));
+let xoverKey = hasXover ? xoverChannels[0].key : null;
+let xoverScope = 'all';
+let bankMode = bankChs.some(c => c.post) ? 'post' : (bankChs.some(c => c.fir) ? 'fir' : 'pre');
+let bankEnabled = new Set(bankChs.map(c => c.s));
+let hoverState = { xoverIdx: null, sweepDelay: null, lfeIdx: null, bankIdx: null, zoomIdx: null, trimIdx: null, inbandIdx: null };
+let sweepDragging = false;
+let xoverPhaseBounds = { fMin: 55, fMax: 115 };
+
+function getXoverChannel(key) {
+  return xoverChannels.find(c => c.key === key) || xoverChannels[0] || null;
+}
+
+function getScopeDefs() {
+  const scopes = [];
+  const front = xoverChannels.filter(c => ['L', 'R', 'C'].includes(c.short));
+  const hz80 = xoverChannels.filter(c => c.fc <= 95);
+  const hz120 = xoverChannels.filter(c => c.fc > 95);
+  if (xoverChannels.length > 1) scopes.push({ id: 'all', label: tr(`全部 (${xoverChannels.length})`, `All (${xoverChannels.length})`), list: xoverChannels });
+  if (front.length >= 2 && front.length < xoverChannels.length) scopes.push({ id: 'front', label: tr(`前方 L·R·C (${front.length})`, `Front L·R·C (${front.length})`), list: front });
+  if (hz80.length > 0 && hz80.length < xoverChannels.length) scopes.push({ id: 'fc80', label: tr(`80 Hz 層 (${hz80.length})`, `80 Hz Tier (${hz80.length})`), list: hz80 });
+  if (hz120.length > 0 && hz120.length < xoverChannels.length) scopes.push({ id: 'fc120', label: tr(`120 Hz 層 (${hz120.length})`, `120 Hz Tier (${hz120.length})`), list: hz120 });
+  scopes.push({ id: 'cur', label: tr('僅目前聲道', 'Selected Only'), list: null });
+  return scopes;
+}
+
+function getScopeChannels() {
+  if (xoverScope === 'cur') {
+    const c = getXoverChannel(xoverKey);
+    return c ? [c] : [];
+  }
+  const def = getScopeDefs().find(s => s.id === xoverScope);
+  if (def && def.list && def.list.length > 0) return def.list;
+  return xoverChannels;
+}
+
+function getScopeLabel() {
+  if (xoverScope === 'cur') {
+    const c = getXoverChannel(xoverKey);
+    return c ? `${c.short} (${Math.round(c.fc)} Hz)` : tr('目前聲道', 'Selected');
+  }
+  const def = getScopeDefs().find(s => s.id === xoverScope);
+  return def ? def.label : tr('全部', 'All');
+}
+
+function simulateCrossover(ch, delayMS, polInv) {
+  const x = DATA.xover;
+  const dt = (delayMS - x.curD) / 1000.0;
+  const sign = (polInv === x.curP) ? 1.0 : -1.0;
+  const simMag = [], simPhaseDiff = [];
+  for (let i = 0; i < x.f.length; i++) {
+    const f = x.f[i];
+    const am = Math.pow(10, ch.m[i] / 20), pm = ch.mp[i] * Math.PI / 180;
+    const as = Math.pow(10, ch.s[i] / 20), ps = ch.sp[i] * Math.PI / 180;
+    const rot = ps - 2 * Math.PI * f * dt + (sign < 0 ? Math.PI : 0);
+    const re = am * Math.cos(pm) + as * Math.cos(rot);
+    const im = am * Math.sin(pm) + as * Math.sin(rot);
+    simMag.push(20 * Math.log10(Math.max(1e-15, Math.hypot(re, im))));
+    simPhaseDiff.push(wrapDeg(rot * 180 / Math.PI - ch.mp[i]));
+  }
+  return { simMag, simPhaseDiff };
+}
+
+function evalJointLoss(channels, delayMS, polInv, skip60) {
+  const x = DATA.xover;
+  const dt = (delayMS - x.curD) / 1000.0;
+  const sign = (polInv === x.curP) ? 1.0 : -1.0;
+  let wLoss = 0, wTot = 0, worstCancel = -999;
+  for (const ch of channels) {
+    const fc = ch.fc || 80;
+    const lo = fc / Math.SQRT2, hi = Math.min(165, fc * Math.SQRT2);
+    for (let i = 0; i < x.f.length; i++) {
+      const f = x.f[i];
+      if (f < lo || f > hi) continue;
+      if (skip60 && Math.abs(f - 60) <= 1.5) continue;
+      const am = Math.pow(10, ch.m[i] / 20), pm = ch.mp[i] * Math.PI / 180;
+      const as = Math.pow(10, ch.s[i] / 20), ps = ch.sp[i] * Math.PI / 180;
+      const rot = ps - 2 * Math.PI * f * dt + (sign < 0 ? Math.PI : 0);
+      const asum = Math.max(1e-15, Math.hypot(am * Math.cos(pm) + as * Math.cos(rot), am * Math.sin(pm) + as * Math.sin(rot)));
+      const w = Math.max(0.05, Math.min(am, as) / Math.max(1e-15, Math.max(am, as)));
+      const loss = Math.max(0, 20 * Math.log10((am + as) / asum));
+      const cancel = Math.max(ch.m[i], ch.s[i]) - 20 * Math.log10(asum);
+      wLoss += w * loss * loss; wTot += w;
+      worstCancel = Math.max(worstCancel, cancel);
+    }
+  }
+  return { lossRMS: Math.sqrt(wLoss / Math.max(1e-12, wTot)), worstCancel };
+}
+
+const sweepCache = {};
+function getSweepCurves(channels, scopeKey, skip60) {
+  const key = `${scopeKey}|${skip60 ? '1' : '0'}`;
+  if (!sweepCache[key]) {
+    const ds = [];
+    for (let k = 0; k <= 150; k++) ds.push(+(k * 0.2).toFixed(2));
+    const inv = ds.map(d => evalJointLoss(channels, d, true, skip60).lossRMS);
+    const pos = ds.map(d => evalJointLoss(channels, d, false, skip60).lossRMS);
+    let bestD = DATA.xover.curD, bestP = DATA.xover.curP, bestV = Infinity;
+    for (let i = 0; i < ds.length; i++) {
+      if (inv[i] < bestV) { bestV = inv[i]; bestD = ds[i]; bestP = true; }
+      if (pos[i] < bestV) { bestV = pos[i]; bestD = ds[i]; bestP = false; }
+    }
+    sweepCache[key] = {
+      ds, inv, pos,
+      curM: evalJointLoss(channels, DATA.xover.curD, DATA.xover.curP, skip60).lossRMS,
+      optD: bestD, optP: bestP, optV: bestV,
+    };
+  }
+  return sweepCache[key];
+}
+
+// --- TAB 1: XOVER ---
+function drawXover() {
+  if (!hasXover) return;
+  const t = theme(), x = DATA.xover;
+  const ch = getXoverChannel(xoverKey);
+  if (!ch) return;
+  const fc = ch.fc || 80;
+  const delayMS = parseFloat(document.getElementById('sim-delay').value);
+  const polInv = document.getElementById('sim-pol').checked;
+  const skip60 = document.getElementById('chk-skip60').checked;
+  const scopeChs = getScopeChannels();
+  const scopeKey = xoverScope === 'cur' ? `cur:${ch.key}` : xoverScope;
+  const sc = getSweepCurves(scopeChs, scopeKey, skip60);
+
+  const chkOld = document.getElementById('chk-old-sum');
+  const lblOld = document.getElementById('lbl-old-sum');
+  const txtOld = document.getElementById('txt-old-sum');
+  const hasOld = Array.isArray(ch.ou) && ch.ou.length === x.f.length;
+  const oldLbl = pick(ch, 'oldLabel', tr('歷史實測合流', 'Prior Measured Sum'));
+  chkOld.disabled = !hasOld;
+  lblOld.style.opacity = hasOld ? '1' : '0.45';
+  lblOld.classList.toggle('cursor-pointer', hasOld);
+  lblOld.classList.toggle('cursor-not-allowed', !hasOld);
+  txtOld.textContent = hasOld ? oldLbl : tr('無歷史對照合流', 'No prior sum for comparison');
+  const showOld = chkOld.checked && hasOld;
+
+  document.getElementById('sim-delay-val').textContent = delayMS.toFixed(2) + ' ms';
+  document.getElementById('sim-pol-lbl').textContent = polInv
+    ? tr('極性：反相 (× −1)', 'Polarity: Inverted (× −1)')
+    : tr('極性：正相 (× +1)', 'Polarity: Normal (× +1)');
+  document.getElementById('xover-src-badge').textContent = pick(ch, 'src', '');
+
+  const btnCur = document.getElementById('preset-cur');
+  const btnOpt = document.getElementById('preset-opt');
+  btnCur.textContent = tr(`現行鎖定 ${x.curD.toFixed(2)} ms · ${polWord(x.curP)}`, `Locked ${x.curD.toFixed(2)} ms · ${polWord(x.curP)}`);
+  btnOpt.textContent = tr(`範圍最佳 ${sc.optD.toFixed(2)} ms · ${polWord(sc.optP)}`, `Scope Best ${sc.optD.toFixed(2)} ms · ${polWord(sc.optP)}`);
+  btnOpt.dataset.d = String(sc.optD);
+  btnOpt.dataset.p = sc.optP ? '1' : '0';
+  syncPresetButtons(delayMS, polInv, sc);
+
+  const { simMag, simPhaseDiff } = simulateCrossover(ch, delayMS, polInv);
+  const jMetrics = evalJointLoss(scopeChs, delayMS, polInv, skip60);
+  const metEl = document.getElementById('sim-metrics');
+  const scopeTxt = getScopeLabel();
+  if (jMetrics.worstCancel <= 0.05) {
+    metEl.style.color = t.success;
+    metEl.textContent = tr(
+      `${scopeTxt} 損失 ${jMetrics.lossRMS.toFixed(2)} dB RMS · 無抵消（最弱仍增益 +${Math.abs(jMetrics.worstCancel).toFixed(2)} dB）`,
+      `${scopeTxt} loss ${jMetrics.lossRMS.toFixed(2)} dB RMS · Zero cancel (min gain +${Math.abs(jMetrics.worstCancel).toFixed(2)} dB)`
+    );
+  } else {
+    metEl.style.color = jMetrics.worstCancel > 3 ? t.error : t.warning;
+    metEl.textContent = tr(
+      `${scopeTxt} 損失 ${jMetrics.lossRMS.toFixed(2)} dB RMS · 最大抵消 −${jMetrics.worstCancel.toFixed(2)} dB`,
+      `${scopeTxt} loss ${jMetrics.lossRMS.toFixed(2)} dB RMS · Max cancel −${jMetrics.worstCancel.toFixed(2)} dB`
+    );
+  }
+
+  const magLeg = [
+    { label: tr(`${ch.short} 高通`, `${ch.short} High-Pass`), color: t.c6 },
+    { label: tr('SUB 低通', 'SUB Low-Pass'), color: t.c3 },
+    { label: tr(`實測合流 (${x.curD.toFixed(2)} ms ${polWord(x.curP)})`, `Measured Sum (${x.curD.toFixed(2)} ms ${polWord(x.curP)})`), color: t.c2, w: 2.8 },
+    { label: tr(`模擬預測合流 (${delayMS.toFixed(2)} ms ${polWord(polInv)})`, `Simulated Sum (${delayMS.toFixed(2)} ms ${polWord(polInv)})`), color: t.c4, dash: [6, 3], w: 2.2 },
+  ];
+  if (hasOld) magLeg.push({ label: oldLbl, color: t.c5, dash: [3, 3], dim: !showOld });
+  magLeg.push({ label: tr(`${Math.round(fc)} Hz 分頻點`, `${Math.round(fc)} Hz Crossover`), color: t.warning, dash: [4, 4] });
+  renderLegend('leg-xover-mag', magLeg);
+
+  renderLegend('leg-xover-phase', [
+    { label: tr(`現行 ${x.curD.toFixed(2)} ms ${polWord(x.curP)}`, `Active ${x.curD.toFixed(2)} ms ${polWord(x.curP)}`), color: t.c2, w: 2.2 },
+    { label: tr('模擬設定', 'Simulated'), color: t.c4, dash: [5, 3], w: 2.2 },
+    { label: tr('同相安全帶 (±45°)', 'In-Phase Zone (±45°)'), color: t.success, box: true, alpha: 0.25 },
+  ]);
+
+  renderLegend('leg-xover-sweep', [
+    { label: tr('反相 (× −1)', 'Inverted (× −1)'), color: t.c2, w: 2.4 },
+    { label: tr('正相 (× +1)', 'Normal (× +1)'), color: t.c5, dash: [4, 3], w: 2.0 },
+    { label: tr('目前模擬點', 'Current Simulation'), color: t.c4, box: true },
+  ]);
+
+  // 1A: Magnitude
+  {
+    const { ctx, w, h } = setupCanvas('cv-xover-mag');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const visArrays = [ch.m, ch.s, ch.u, simMag];
+    if (showOld) visArrays.push(ch.ou);
+    const clippedVis = visArrays.map(a => a.filter(v => v > -68));
+    const { yMin, yMax } = niceRange(clippedVis, -60, -20, 5, 3, -75, 0);
+    const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, 20, 380, yMin, yMax, 5, [20, 30, 40, 50, 60, 80, 100, 120, 160, 200, 300], t, 'dB');
+
+    const bandLo = fc / Math.SQRT2, bandHi = Math.min(180, fc * Math.SQRT2);
+    ctx.fillStyle = t.isLight ? 'rgba(37,99,235,0.06)' : 'rgba(96,165,250,0.09)';
+    ctx.fillRect(xOf(bandLo), pad.t, xOf(bandHi) - xOf(bandLo), rect.h);
+
+    ctx.save();
+    ctx.strokeStyle = t.warning; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xOf(fc), pad.t); ctx.lineTo(xOf(fc), pad.t + rect.h); ctx.stroke();
+    ctx.restore();
+
+    drawSeries(ctx, x.f, ch.m, xOf, yOf, rect, t.c6, { width: 1.8 });
+    drawSeries(ctx, x.f, ch.s, xOf, yOf, rect, t.c3, { width: 1.8 });
+    if (showOld) drawSeries(ctx, x.f, ch.ou, xOf, yOf, rect, t.c5, { width: 1.8, dash: [3, 3] });
+    drawSeries(ctx, x.f, ch.u, xOf, yOf, rect, t.c2, { width: 2.8 });
+    drawSeries(ctx, x.f, simMag, xOf, yOf, rect, t.c4, { width: 2.2, dash: [6, 3] });
+
+    if (hoverState.xoverIdx != null && hoverState.xoverIdx < x.f.length) {
+      const i = hoverState.xoverIdx, f = x.f[i];
+      const px = xOf(f);
+      const dots = [
+        { y: yOf(ch.m[i]), color: t.c6 },
+        { y: yOf(ch.s[i]), color: t.c3 },
+        { y: yOf(ch.u[i]), color: t.c2 },
+        { y: yOf(simMag[i]), color: t.c4 },
+      ];
+      if (showOld) dots.push({ y: yOf(ch.ou[i]), color: t.c5 });
+      drawHoverCrosshairAndDots(ctx, px, rect, dots, t);
+      const oldPart = showOld ? tr(` · 歷史 ${fmtNum(ch.ou[i])}`, ` · Prior ${fmtNum(ch.ou[i])}`) : '';
+      document.getElementById('xover-hover').textContent = tr(
+        `${f.toFixed(1)} Hz | Main ${fmtNum(ch.m[i])} · SUB ${fmtNum(ch.s[i])} · 實測 ${fmtNum(ch.u[i])} · 模擬 ${fmtNum(simMag[i])}${oldPart} dB`,
+        `${f.toFixed(1)} Hz | Main ${fmtNum(ch.m[i])} · SUB ${fmtNum(ch.s[i])} · Meas ${fmtNum(ch.u[i])} · Sim ${fmtNum(simMag[i])}${oldPart} dB`
+      );
+      document.getElementById('xover-ph-hover').textContent = tr(
+        `${f.toFixed(1)} Hz · 模擬 Δφ ${fmtSigned(simPhaseDiff[i], 1)}°`,
+        `${f.toFixed(1)} Hz · Sim Δφ ${fmtSigned(simPhaseDiff[i], 1)}°`
+      );
+    } else {
+      document.getElementById('xover-hover').textContent = tr('游標移上頻譜圖查看各曲線數值', 'Hover plot to inspect curves');
+      document.getElementById('xover-ph-hover').textContent = tr('與上方幅頻圖同步連動', 'Synced with magnitude plot above');
+    }
+  }
+
+  // 1B: Phase diff
+  {
+    const fMin = fc > 95 ? 80 : 55;
+    const fMax = fc > 95 ? 175 : 115;
+    const ticks = fc > 95 ? [80, 95, 110, 120, 140, 160, 175] : [60, 70, 80, 90, 100, 110];
+    xoverPhaseBounds = { fMin, fMax };
+    document.getElementById('xover-ph-title').textContent = tr(
+      `交越區相位差 ∠SUB − ∠${ch.short}（${fMin}–${fMax} Hz，綠帶 ±45°）`,
+      `Crossover Phase Diff ∠SUB − ∠${ch.short} (${fMin}–${fMax} Hz, green ±45°)`
+    );
+
+    const { ctx, w, h } = setupCanvas('cv-xover-phase');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, fMin, fMax, -180, 180, 60, ticks, t, 'deg');
+
+    ctx.fillStyle = t.isLight ? 'rgba(22,163,74,0.10)' : 'rgba(34,197,94,0.14)';
+    ctx.fillRect(pad.l, yOf(45), rect.w, yOf(-45) - yOf(45));
+
+    ctx.save();
+    ctx.strokeStyle = t.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+    ctx.restore();
+
+    const fSub = [], curPh = [], simPh = [];
+    const curSim = simulateCrossover(ch, x.curD, x.curP).simPhaseDiff;
+    for (let i = 0; i < x.f.length; i++) {
+      const f = x.f[i];
+      if (f >= fMin && f <= fMax) {
+        if (skip60 && Math.abs(f - 60) <= 1.5) continue;
+        fSub.push(f); curPh.push(curSim[i]); simPh.push(simPhaseDiff[i]);
+      }
+    }
+    drawSeries(ctx, fSub, curPh, xOf, yOf, rect, t.c2, { width: 2.2, wrapBreak: true });
+    drawSeries(ctx, fSub, simPh, xOf, yOf, rect, t.c4, { width: 2.2, dash: [5, 3], wrapBreak: true });
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rect.l, rect.t, rect.w, rect.h); ctx.clip();
+    for (let k = 0; k < fSub.length; k++) {
+      ctx.fillStyle = t.c4;
+      ctx.beginPath(); ctx.arc(xOf(fSub[k]), yOf(simPh[k]), 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (hoverState.xoverIdx != null && hoverState.xoverIdx < x.f.length) {
+      const i = hoverState.xoverIdx, f = x.f[i];
+      if (f >= fMin && f <= fMax) {
+        drawHoverCrosshairAndDots(ctx, xOf(f), rect, [
+          { y: yOf(curSim[i]), color: t.c2 },
+          { y: yOf(simPhaseDiff[i]), color: t.c4 },
+        ], t);
+      }
+    }
+  }
+
+  // 1C: Joint Delay Sweep
+  {
+    document.getElementById('xover-sweep-title').textContent = tr(
+      `${scopeTxt} 聯合相位損失 vs SUB Delay（0–30 ms）`,
+      `${scopeTxt} Joint Phase Loss vs SUB Delay (0–30 ms)`
+    );
+    const { ctx, w, h } = setupCanvas('cv-xover-sweep');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const rect = { l: pad.l, t: pad.t, w: pw, h: ph };
+    const peakLoss = Math.max(...sc.inv, ...sc.pos, 10);
+    const yMax = Math.min(20, Math.max(12, Math.ceil((peakLoss + 1) / 2) * 2));
+    const yStep = yMax > 14 ? 4 : 2;
+    const xOf = d => pad.l + (d / 30.0) * pw;
+    const yOf = v => pad.t + ((yMax - v) / yMax) * ph;
+
+    ctx.save();
+    ctx.strokeStyle = t.border; ctx.lineWidth = 1;
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = t.muted;
+    for (let y = 0; y <= yMax; y += yStep) {
+      const py = Math.round(yOf(y)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(y), pad.l - 6, py);
+    }
+    for (let d = 0; d <= 30; d += 5) {
+      const px = Math.round(xOf(d)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = d === 0 ? 'left' : (d === 30 ? 'right' : 'center');
+      ctx.textBaseline = 'top';
+      ctx.fillText(d + 'ms', px, h - pad.b + 6);
+    }
+    ctx.strokeRect(pad.l + 0.5, pad.t + 0.5, pw, ph);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('dB', pad.l - 6, pad.t - 9);
+    ctx.restore();
+
+    function plotLin(vals, col, width, dash = []) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rect.l, rect.t, rect.w, rect.h); ctx.clip();
+      ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let idx = 0; idx < vals.length; idx++) {
+        const px = xOf(sc.ds[idx]), py = yOf(vals[idx]);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    plotLin(sc.pos, t.c5, 2.0, [4, 3]);
+    plotLin(sc.inv, t.c2, 2.4);
+
+    const markers = [
+      { d: x.curD, v: sc.curM, col: t.c2, lbl: tr(`現 ${x.curD.toFixed(2)}ms`, `Cur ${x.curD.toFixed(2)}ms`), align: 'center', dx: 0, dy: -13 },
+      { d: delayMS, v: jMetrics.lossRMS, col: t.c4, lbl: '', r: 5.5 },
+    ];
+    ctx.save();
+    ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+    for (const m of markers) {
+      const mx = xOf(m.d), my = Math.max(pad.t + 5, Math.min(pad.t + ph - 5, yOf(m.v)));
+      ctx.beginPath(); ctx.arc(mx, my, m.r || 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = m.col; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = t.card; ctx.stroke();
+      if (m.lbl) {
+        const lx = Math.max(pad.l + 32, Math.min(w - pad.r - 32, mx + m.dx));
+        const ly = Math.max(pad.t + 14, Math.min(pad.t + ph - 8, my + m.dy));
+        ctx.textAlign = m.align; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = t.card;
+        ctx.strokeText(m.lbl, lx, ly);
+        ctx.fillStyle = m.col;
+        ctx.fillText(m.lbl, lx, ly);
+      }
+    }
+    ctx.restore();
+
+    if (hoverState.sweepDelay != null) {
+      const d = hoverState.sweepDelay;
+      const invV = evalJointLoss(scopeChs, d, true, skip60).lossRMS;
+      const posV = evalJointLoss(scopeChs, d, false, skip60).lossRMS;
+      drawHoverCrosshairAndDots(ctx, xOf(d), rect, [
+        { y: yOf(invV), color: t.c2 },
+        { y: yOf(posV), color: t.c5 },
+      ], t);
+      document.getElementById('xover-sweep-hover').textContent = tr(
+        `${d.toFixed(2)} ms | 反相 ${invV.toFixed(2)} · 正相 ${posV.toFixed(2)} dB`,
+        `${d.toFixed(2)} ms | Inv ${invV.toFixed(2)} · Norm ${posV.toFixed(2)} dB`
+      );
+    } else {
+      document.getElementById('xover-sweep-hover').textContent = tr('點擊或拖曳直接設定 Delay', 'Click or drag to set Delay');
+    }
+  }
+}
+
+// --- TAB 2: LFE ---
+function drawLFE() {
+  if (!hasLFE) return;
+  const t = theme(), l = DATA.lfe;
+  const hasOldB = Array.isArray(l.oldB), hasNewB = Array.isArray(l.newB), hasAfter = Array.isArray(l.after);
+  const showOldB = hasOldB && document.getElementById('lfe-s-oldB').checked;
+  const showNewB = hasNewB && document.getElementById('lfe-s-newB').checked;
+  const showAfter = hasAfter && document.getElementById('lfe-s-after').checked;
+
+  const roomLeg = [];
+  if (hasOldB) roomLeg.push({ label: pick(l, 'oldBLabel', tr('舊 Before', 'Prior Before')), color: t.c5, dash: [4, 3], dim: !showOldB });
+  if (hasNewB) roomLeg.push({ label: pick(l, 'newBLabel', tr('現行 Before', 'Active Before')), color: t.c3, dim: !showNewB });
+  if (hasAfter) roomLeg.push({ label: pick(l, 'afterLabel', tr('實測 FIR After', 'Measured FIR After')), color: t.c2, w: 2.8, dim: !showAfter });
+  roomLeg.push({ label: tr('22.4–90 Hz ±2 dB 參考帶', '22.4–90 Hz ±2 dB Reference Band'), color: t.success, box: true, alpha: 0.24 });
+  renderLegend('leg-lfe-room', roomLeg);
+
+  const firLeg = [];
+  if (Array.isArray(l.oldF)) firLeg.push({ label: pick(l, 'oldFLabel', tr('舊版 FIR', 'Prior FIR')), color: t.c5, dash: [4, 3] });
+  if (Array.isArray(l.newF)) firLeg.push({ label: pick(l, 'newFLabel', tr('現行 FIR', 'Active FIR')), color: t.c1, w: 2.6 });
+  renderLegend('leg-lfe-fir', firLeg);
+
+  // 2A: Room response
+  {
+    const { ctx, w, h } = setupCanvas('cv-lfe-room');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const { yMin, yMax } = niceRange([showOldB ? l.oldB : null, showNewB ? l.newB : null, showAfter ? l.after : null], -15, 13, 5, 2, -30, 25);
+    const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, 20, 120, yMin, yMax, 5, [20, 25, 30, 40, 50, 63, 80, 100, 120], t, 'dB');
+
+    ctx.fillStyle = t.isLight ? 'rgba(22,163,74,0.09)' : 'rgba(34,197,94,0.13)';
+    ctx.fillRect(xOf(22.4), yOf(2), xOf(90) - xOf(22.4), yOf(-2) - yOf(2));
+    ctx.fillStyle = t.isLight ? 'rgba(113,113,122,0.08)' : 'rgba(161,161,170,0.10)';
+    ctx.fillRect(xOf(20), pad.t, xOf(22.4) - xOf(20), rect.h);
+
+    if (showOldB) drawSeries(ctx, l.f, l.oldB, xOf, yOf, rect, t.c5, { width: 1.9, dash: [4, 3] });
+    if (showNewB) drawSeries(ctx, l.f, l.newB, xOf, yOf, rect, t.c3, { width: 2.1 });
+    if (showAfter) drawSeries(ctx, l.f, l.after, xOf, yOf, rect, t.c2, { width: 2.8 });
+
+    if (hoverState.lfeIdx != null && hoverState.lfeIdx < l.f.length) {
+      const i = hoverState.lfeIdx, px = xOf(l.f[i]);
+      const dots = [], parts = [];
+      if (showOldB) { dots.push({ y: yOf(l.oldB[i]), color: t.c5 }); parts.push(tr(`舊Before ${fmtSigned(l.oldB[i])}`, `Prior ${fmtSigned(l.oldB[i])}`)); }
+      if (showNewB) { dots.push({ y: yOf(l.newB[i]), color: t.c3 }); parts.push(tr(`現Before ${fmtSigned(l.newB[i])}`, `Before ${fmtSigned(l.newB[i])}`)); }
+      if (showAfter) { dots.push({ y: yOf(l.after[i]), color: t.c2 }); parts.push(tr(`實測After ${fmtSigned(l.after[i])}`, `After ${fmtSigned(l.after[i])}`)); }
+      drawHoverCrosshairAndDots(ctx, px, rect, dots, t);
+      document.getElementById('lfe-hover').textContent = `${l.f[i].toFixed(1)} Hz | ${parts.join(' · ')} dB`;
+      const fParts = [];
+      if (Array.isArray(l.oldF)) fParts.push(tr(`舊FIR ${fmtSigned(l.oldF[i])}`, `Prior FIR ${fmtSigned(l.oldF[i])}`));
+      if (Array.isArray(l.newF)) fParts.push(tr(`現FIR ${fmtSigned(l.newF[i])}`, `Active FIR ${fmtSigned(l.newF[i])}`));
+      document.getElementById('lfe-fir-hover').textContent = fParts.length ? `${l.f[i].toFixed(1)} Hz | ${fParts.join(' · ')} dB` : tr('無 FIR 資料', 'No FIR data');
+    } else {
+      document.getElementById('lfe-hover').textContent = tr('游標移上檢視各頻點 dB', 'Hover plot to inspect dB values');
+      document.getElementById('lfe-fir-hover').textContent = tr('與上方房間實測同步連動', 'Synced with room response above');
+    }
+  }
+
+  // 2B: FIR filter response
+  {
+    const { ctx, w, h } = setupCanvas('cv-lfe-fir');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const { yMin, yMax } = niceRange([l.oldF, l.newF], -12, 12, 4, 2, -24, 20);
+    const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, 20, 120, yMin, yMax, 4, [20, 25, 30, 40, 50, 63, 80, 100, 120], t, 'dB');
+    ctx.save();
+    ctx.strokeStyle = t.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+    ctx.restore();
+
+    if (Array.isArray(l.oldF)) drawSeries(ctx, l.f, l.oldF, xOf, yOf, rect, t.c5, { width: 2.0, dash: [4, 3] });
+    if (Array.isArray(l.newF)) drawSeries(ctx, l.f, l.newF, xOf, yOf, rect, t.c1, { width: 2.6 });
+
+    if (hoverState.lfeIdx != null && hoverState.lfeIdx < l.f.length) {
+      const i = hoverState.lfeIdx, px = xOf(l.f[i]), dots = [];
+      if (Array.isArray(l.oldF)) dots.push({ y: yOf(l.oldF[i]), color: t.c5 });
+      if (Array.isArray(l.newF)) dots.push({ y: yOf(l.newF[i]), color: t.c1 });
+      drawHoverCrosshairAndDots(ctx, px, rect, dots, t);
+    }
+  }
+}
+
+// --- TAB 3: FULL FIR BANK ---
+function bankSeriesFor(c, mode) {
+  if (mode === 'fir') return c.fir;
+  if (mode === 'pre') return c.pre;
+  if (mode === 'post') return c.post;
+  return c.after;
+}
+
+function drawBank() {
+  if (!hasBank) return;
+  const t = theme(), b = DATA.bank, pal = bankPalette(t);
+  const { ctx, w, h } = setupCanvas('cv-bank');
+  const pad = { l: 48, r: 16, t: 24, b: 28 };
+  const preTrimTxt = DATA.meta.bankPreTrimDB != null
+    ? tr(`（不含共同 Bank Pre-Trim ${fmtNum(DATA.meta.bankPreTrimDB)} dB）`, ` (excludes shared Bank Pre-Trim ${fmtNum(DATA.meta.bankPreTrimDB)} dB)`)
+    : '';
+
+  const activeSeries = [];
+  b.ch.forEach((c, idx) => {
+    if (!bankEnabled.has(c.s)) return;
+    const arr = bankSeriesFor(c, bankMode);
+    if (!Array.isArray(arr) || arr.length !== b.f.length) return;
+    activeSeries.push({ c, arr, col: pal[idx % pal.length] });
+  });
+
+  const defaults = {
+    fir: { defMin: -14, defMax: 10, step: 4, sub: tr(`各聲道 Active .amfir 濾波器響應${preTrimTxt}`, `Per-channel Active .amfir filter magnitude${preTrimTxt}`) },
+    pre: { defMin: -56, defMax: -4, step: 8, sub: tr('校準前原始房間實測（Before · 無 FIR / 無輸出 Trim；LFE 掃頻為 20–120 Hz，請見分頁 2）', 'Uncorrected Before room captures (no FIR / no output trim; see Tab 2 for 20–120 Hz LFE)') },
+    post: { defMin: -48, defMax: -16, step: 5, sub: tr('校準後離線預測：Before + Active .amfir + 現行輸出 Trim（藍區為 500–2,000 Hz 寬頻配平區）', 'Offline Post-FIR prediction: Before + Active .amfir + saved Trim (blue band = 500–2,000 Hz matching band)') },
+    after: { defMin: -48, defMax: -16, step: 5, sub: tr('實測 FIR After（Wet 100% 實機錄音，扣除 Bank Pre-Trim 並加回現行輸出 Trim 對齊；實線 = 驗證 PASS，虛線 = 原始診斷錄音）', 'Measured FIR After (Wet 100% captures aligned by removing Bank Pre-Trim and adding saved Trim; solid = Verified PASS, dashed = diagnostic raw capture)') },
+  }[bankMode];
+
+  document.getElementById('bank-subtitle').textContent = defaults.sub;
+  const { yMin, yMax } = niceRange(activeSeries.map(s => s.arr), defaults.defMin, defaults.defMax, defaults.step, 3, -80, 20);
+  const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, 25, 18000, yMin, yMax, defaults.step, [25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 18000], t, 'dB');
+
+  ctx.fillStyle = t.isLight ? 'rgba(37,99,235,0.07)' : 'rgba(96,165,250,0.10)';
+  ctx.fillRect(xOf(500), pad.t, xOf(2000) - xOf(500), rect.h);
+
+  if (bankMode === 'fir') {
+    ctx.save();
+    ctx.strokeStyle = t.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const s of activeSeries) {
+    const isDashedAfter = bankMode === 'after' && s.c.afterPassed !== true;
+    drawSeries(ctx, b.f, s.arr, xOf, yOf, rect, s.col, {
+      width: s.c.isLF ? 2.6 : (bankMode === 'after' && s.c.afterPassed === true ? 2.4 : 1.9),
+      dash: isDashedAfter ? [5, 3] : [],
+    });
+  }
+
+  const hoverEl = document.getElementById('bank-hover');
+  if (hoverState.bankIdx != null && hoverState.bankIdx < b.f.length && activeSeries.length > 0) {
+    const i = hoverState.bankIdx, px = xOf(b.f[i]);
+    const dots = activeSeries.map(s => ({ y: yOf(s.arr[i]), color: s.col }));
+    drawHoverCrosshairAndDots(ctx, px, rect, dots, t);
+    const fLbl = b.f[i] >= 1000 ? (b.f[i] / 1000).toFixed(2) + ' kHz' : b.f[i].toFixed(1) + ' Hz';
+    hoverEl.innerHTML = `<span class="font-semibold text-[var(--foreground)]">${esc(fLbl)}</span>` +
+      activeSeries.map(s => {
+        const tag = bankMode === 'after' ? (s.c.afterPassed === true ? '✓' : tr('·診斷', '·raw')) : '';
+        const val = bankMode === 'fir' ? fmtSigned(s.arr[i]) : fmtNum(s.arr[i]);
+        return `<span class="inline-flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background:${s.col}"></span><span>${esc(s.c.s)}${esc(tag)} ${val}</span></span>`;
+      }).join('');
+  } else {
+    hoverEl.textContent = activeSeries.length === 0
+      ? tr('目前模式無已啟用的有效曲線', 'No active curves enabled in this mode')
+      : tr('游標移上檢視全部已啟用聲道數值', 'Hover plot to inspect all enabled channels');
+  }
+}
+
+// --- TAB 4: LEVEL MATCHING ---
+function drawLevel() {
+  if (!hasLevel) return;
+  const t = theme(), z = DATA.zoom;
+  const cols = [t.c1, t.c2, t.c3, t.c4, t.c5, t.c6];
+
+  renderLegend('leg-zoom', [
+    ...zoomChs.map((c, idx) => ({ label: `${c.s} (${c.o})`, color: cols[idx % cols.length], w: 2.2 })),
+    { label: tr('1,000 Hz 單頻點', '1,000 Hz Single-Tone Ref'), color: t.error, dash: [4, 3] },
+    { label: tr('500–2,000 Hz 寬頻區', '500–2,000 Hz Broadband'), color: t.success, box: true, alpha: 0.22 },
+  ]);
+  const hasESS = zoomTrims.some(r => r.ess != null);
+  const trimLeg = [{ label: tr('現行套用 Trim (dB)', 'Saved Applied Trim (dB)'), color: t.c2, box: true, alpha: 0.92 }];
+  if (hasESS) trimLeg.push({ label: tr('ESS 500–2k Post-FIR 建議 Trim (dB)', 'ESS 500–2k Post-FIR Est. Trim (dB)'), color: t.c1, box: true, alpha: 0.65 });
+  renderLegend('leg-trims', trimLeg);
+
+  // 4A: 200-4000 Hz Zoom
+  {
+    const { ctx, w, h } = setupCanvas('cv-zoom');
+    const pad = { l: 48, r: 16, t: 24, b: 28 };
+    const { yMin, yMax } = niceRange(zoomChs.map(c => c.r), -36, -4, 4, 2, -64, 8);
+    const { xOf, yOf, rect } = drawLogGrid(ctx, w, h, pad, 200, 4000, yMin, yMax, 4, [200, 300, 500, 700, 1000, 1500, 2000, 3000, 4000], t, 'dB');
+
+    ctx.fillStyle = t.isLight ? 'rgba(16,185,129,0.08)' : 'rgba(16,185,129,0.12)';
+    ctx.fillRect(xOf(500), pad.t, xOf(2000) - xOf(500), rect.h);
+
+    ctx.save();
+    ctx.strokeStyle = t.error; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xOf(1000), pad.t); ctx.lineTo(xOf(1000), pad.t + rect.h); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '12px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = t.error; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('1 kHz', xOf(1000) + 5, pad.t + 4);
+    ctx.restore();
+
+    zoomChs.forEach((c, idx) => drawSeries(ctx, z.f, c.r, xOf, yOf, rect, cols[idx % cols.length], { width: 2.0 }));
+
+    if (hoverState.zoomIdx != null && hoverState.zoomIdx < z.f.length && zoomChs.length > 0) {
+      const i = hoverState.zoomIdx, px = xOf(z.f[i]);
+      drawHoverCrosshairAndDots(ctx, px, rect, zoomChs.map((c, idx) => ({ y: yOf(c.r[i]), color: cols[idx % cols.length] })), t);
+      document.getElementById('zoom-hover').textContent =
+        `${z.f[i].toFixed(0)} Hz | ` + zoomChs.map(c => `${c.s} ${fmtNum(c.r[i])}`).join(' · ') + ' dB';
+    } else {
+      document.getElementById('zoom-hover').textContent = tr('游標移上比較各聲道駐波落差', 'Hover plot to compare room modes');
+    }
+  }
+
+  // 4B: Trim Bar Chart
+  {
+    const { ctx, w, h } = setupCanvas('cv-trims');
+    const pad = { l: 44, r: 14, t: 24, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    if (zoomTrims.length === 0) return;
+    const minTrim = Math.min(-15, ...zoomTrims.flatMap(r => [r.cur, r.ess ?? r.cur]));
+    const yMin = Math.floor((minTrim - 2) / 5) * 5;
+    const yOf = v => pad.t + ((0 - Math.max(yMin, Math.min(0, v))) / (0 - yMin)) * ph;
+
+    ctx.save();
+    ctx.strokeStyle = t.border; ctx.lineWidth = 1;
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = t.muted;
+    for (let y = 0; y >= yMin; y -= 5) {
+      const py = Math.round(yOf(y)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(y), pad.l - 6, py);
+    }
+    ctx.strokeRect(pad.l + 0.5, pad.t + 0.5, pw, ph);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('dB', pad.l - 6, pad.t - 9);
+    ctx.restore();
+
+    const slot = pw / zoomTrims.length;
+    zoomTrims.forEach((c, idx) => {
+      const sx = pad.l + idx * slot;
+      if (hoverState.trimIdx === idx) {
+        ctx.fillStyle = t.isLight ? 'rgba(37,99,235,0.08)' : 'rgba(96,165,250,0.12)';
+        ctx.fillRect(sx + 1, pad.t + 1, slot - 2, ph - 2);
+      }
+      const bw = Math.max(4, slot * (hasESS ? 0.32 : 0.48));
+      const cx = sx + (hasESS ? slot * 0.14 : (slot - bw) * 0.5);
+      const hCur = Math.max(3, yOf(c.cur) - yOf(0));
+
+      ctx.save();
+      ctx.fillStyle = t.c2; ctx.globalAlpha = 0.92;
+      ctx.fillRect(cx, yOf(0), bw, hCur);
+      if (hasESS && c.ess != null) {
+        const hEss = Math.max(3, yOf(c.ess) - yOf(0));
+        ctx.fillStyle = t.c1; ctx.globalAlpha = 0.65;
+        ctx.fillRect(cx + bw + 2, yOf(0), bw, hEss);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = '12px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = hoverState.trimIdx === idx ? t.primary : t.fg;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(c.s, sx + slot * 0.5, h - pad.b + 6);
+      ctx.restore();
+    });
+
+    const th = document.getElementById('trims-hover');
+    if (hoverState.trimIdx != null && hoverState.trimIdx < zoomTrims.length) {
+      const c = zoomTrims[hoverState.trimIdx];
+      if (c.ess != null) {
+        th.textContent = tr(
+          `${c.s} (${c.o}) | 現行 ${fmtNum(c.cur)} · ESS推算 ${fmtNum(c.ess)} dB（差 ${fmtSigned(c.cur - c.ess)} dB）`,
+          `${c.s} (${c.o}) | Saved ${fmtNum(c.cur)} · ESS Est. ${fmtNum(c.ess)} dB (Δ ${fmtSigned(c.cur - c.ess)} dB)`
+        );
+      } else {
+        th.textContent = tr(`${c.s} (${c.o}) | 現行 ${fmtNum(c.cur)} dB`, `${c.s} (${c.o}) | Saved ${fmtNum(c.cur)} dB`);
+      }
+    } else {
+      th.textContent = tr('游標移上長條查看數值', 'Hover bars to inspect values');
+    }
+  }
+}
+
+// --- TAB 5: C vs LFE IN-BAND ---
+function drawInBand() {
+  if (!hasInBand) return;
+  const t = theme(), ib = DATA.inband, bands = ib.bands;
+  const fitTxt = (ib.fitBands || [50, 63, 80]).join(' / ');
+  renderLegend('leg-inband', [
+    { label: tr('中置 C (dBFS)', 'Center C (dBFS)'), color: t.c1, box: true },
+    { label: tr('C 低 SNR (< 15 dB 雜訊底)', 'C Low SNR (< 15 dB noise floor)'), color: t.c1, box: true, alpha: 0.35, border: `1px dashed ${t.c1}` },
+    { label: tr(`LFE (套用 ${fmtNum(ib.appliedDB)} dB)`, `LFE (Applied ${fmtNum(ib.appliedDB)} dB)`), color: t.c3, box: true },
+    { label: tr(`綠底：配平頻帶 (${fitTxt} Hz)`, `Green: Alignment Bands (${fitTxt} Hz)`), color: t.success, box: true, alpha: 0.25 },
+  ]);
+
+  const { ctx, w, h } = setupCanvas('cv-inband');
+  const pad = { l: 52, r: 16, t: 24, b: 28 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const allVals = bands.flatMap(b => [b.cDB, b.lfeDB]);
+  const yMin = Math.min(-100, Math.floor((Math.min(...allVals) - 5) / 10) * 10);
+  const yMax = Math.max(-50, Math.ceil((Math.max(...allVals) + 6) / 10) * 10);
+  const yOf = v => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
+
+  ctx.save();
+  ctx.strokeStyle = t.border; ctx.lineWidth = 1;
+  ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = t.muted;
+  for (let y = yMax; y >= yMin; y -= 10) {
+    const py = Math.round(yOf(y)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(y), pad.l - 6, py);
+  }
+  ctx.strokeRect(pad.l + 0.5, pad.t + 0.5, pw, ph);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText('dBFS', pad.l - 6, pad.t - 9);
+  ctx.restore();
+
+  const slot = pw / bands.length;
+  bands.forEach((b, idx) => {
+    const sx = pad.l + idx * slot;
+    const isFit = !!b.isFit;
+    const lowSnrC = b.snrC < 15;
+    if (isFit) {
+      ctx.fillStyle = t.isLight ? 'rgba(22,163,74,0.09)' : 'rgba(34,197,94,0.12)';
+      ctx.fillRect(sx + 2, pad.t + 1, slot - 4, ph - 2);
+    }
+    if (hoverState.inbandIdx === idx) {
+      ctx.fillStyle = t.isLight ? 'rgba(37,99,235,0.09)' : 'rgba(96,165,250,0.14)';
+      ctx.fillRect(sx + 2, pad.t + 1, slot - 4, ph - 2);
+    }
+
+    const bx = sx + slot * 0.16, bw = Math.max(8, slot * 0.30);
+    const cTop = yOf(b.cDB), cH = Math.max(2, yOf(yMin) - cTop);
+    const lTop = yOf(b.lfeDB), lH = Math.max(2, yOf(yMin) - lTop);
+
+    ctx.save();
+    ctx.fillStyle = t.c1;
+    ctx.globalAlpha = lowSnrC ? 0.32 : 0.92;
+    ctx.fillRect(bx, cTop, bw, cH);
+    if (lowSnrC) {
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = t.c1; ctx.lineWidth = 1; ctx.setLineDash([3, 2]);
+      ctx.strokeRect(bx + 0.5, cTop + 0.5, bw - 1, Math.max(1, cH - 1));
+    }
+    ctx.restore();
+
+    ctx.fillStyle = t.c3;
+    ctx.fillRect(bx + bw + 3, lTop, bw, lH);
+
+    ctx.save();
+    ctx.font = '12px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = isFit ? t.success : t.muted;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    const topY = Math.max(pad.t + 14, Math.min(cTop, lTop) - 4);
+    ctx.fillText(fmtSigned(b.delta), sx + slot * 0.5, topY);
+    ctx.fillStyle = hoverState.inbandIdx === idx ? t.primary : t.fg;
+    ctx.textBaseline = 'top';
+    ctx.fillText(b.hz + ' Hz', sx + slot * 0.5, h - pad.b + 6);
+    ctx.restore();
+  });
+
+  const ih = document.getElementById('inband-hover');
+  if (hoverState.inbandIdx != null && hoverState.inbandIdx < bands.length) {
+    const b = bands[hoverState.inbandIdx];
+    const snrTag = b.snrC < 15 ? tr(' (C 低SNR)', ' (C low SNR)') : '';
+    ih.textContent = `${b.hz} Hz | C ${fmtNum(b.cDB)} · LFE ${fmtNum(b.lfeDB)} dBFS · Δ ${fmtSigned(b.delta)} dB · SNR ${b.snrC.toFixed(1)}/${b.snrL.toFixed(1)} dB${snrTag}`;
+  } else {
+    ih.textContent = tr('游標移上頻帶查看 C / LFE / SNR 明細', 'Hover bands to inspect C / LFE / SNR');
+  }
+}
+
+function drawActive() {
+  if (activeTab === 'xover') drawXover();
+  else if (activeTab === 'lfe') drawLFE();
+  else if (activeTab === 'bank') drawBank();
+  else if (activeTab === 'level') drawLevel();
+  else if (activeTab === 'inband') drawInBand();
+}
+
+function syncTabs() {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const on = b.dataset.tab === activeTab;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.style.backgroundColor = on ? 'var(--primary)' : 'var(--content)';
+    b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+  });
+  ['xover', 'lfe', 'bank', 'level', 'inband'].forEach(id => {
+    document.getElementById('panel-' + id).classList.toggle('hidden', id !== activeTab);
+  });
+}
+
+function syncXoverButtons() {
+  document.querySelectorAll('.xch-btn').forEach(b => {
+    const on = b.dataset.xch === xoverKey;
+    b.style.backgroundColor = on ? 'var(--primary)' : 'var(--content)';
+    b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+  });
+  document.querySelectorAll('.xscope-btn').forEach(b => {
+    const on = b.dataset.xscope === xoverScope;
+    b.style.backgroundColor = on ? 'var(--secondary)' : 'var(--card)';
+    b.style.color = 'var(--foreground)';
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+  });
+}
+
+function syncPresetButtons(delayMS, polInv, sc) {
+  const presets = [
+    { id: 'preset-cur', d: DATA.xover.curD, p: DATA.xover.curP },
+    { id: 'preset-opt', d: sc.optD, p: sc.optP },
+  ];
+  for (const pr of presets) {
+    const b = document.getElementById(pr.id);
+    if (!b) continue;
+    const on = Math.abs(delayMS - pr.d) < 0.015 && polInv === pr.p;
+    b.style.backgroundColor = on ? 'var(--primary)' : 'var(--card)';
+    b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+  }
+}
+
+function getBankGroups() {
+  const all = bankChs.map(c => c.s);
+  const groups = [{ id: 'all', label: tr('全部', 'All'), set: all }];
+  const front = bankChs.filter(c => ['L', 'R', 'C'].includes(c.s)).map(c => c.s);
+  const surr = bankChs.filter(c => ['Ls', 'Rs', 'Lrs', 'Rrs', 'Lb', 'Rb'].includes(c.s)).map(c => c.s);
+  const top = bankChs.filter(c => ['Ltf', 'Rtf', 'Ltr', 'Rtr', 'Ltm', 'Rtm'].includes(c.s)).map(c => c.s);
+  if (front.length > 0 && front.length < all.length) groups.push({ id: 'front', label: tr(`前方 (${front.length})`, `Front (${front.length})`), set: front });
+  if (surr.length > 0 && surr.length < all.length) groups.push({ id: 'surr', label: tr(`環繞 (${surr.length})`, `Surround (${surr.length})`), set: surr });
+  if (top.length > 0 && top.length < all.length) groups.push({ id: 'top', label: tr(`天空 (${top.length})`, `Height (${top.length})`), set: top });
+  return groups;
+}
+
+function syncBankButtons() {
+  const t = theme(), pal = bankPalette(t);
+  document.querySelectorAll('.bmode-btn').forEach(b => {
+    const m = b.dataset.bmode;
+    const disabled = (m === 'after' && !hasAfterBank)
+      || (m === 'fir' && !bankChs.some(c => Array.isArray(c.fir)))
+      || (m === 'pre' && !bankChs.some(c => Array.isArray(c.pre)))
+      || (m === 'post' && !bankChs.some(c => Array.isArray(c.post)));
+    b.disabled = disabled;
+    const on = !disabled && m === bankMode;
+    b.style.opacity = disabled ? '0.4' : '1';
+    b.style.cursor = disabled ? 'not-allowed' : 'pointer';
+    b.style.backgroundColor = on ? 'var(--primary)' : 'var(--content)';
+    b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+  });
+
+  const groups = getBankGroups();
+  document.querySelectorAll('.bgrp-btn').forEach(b => {
+    const g = groups.find(x => x.id === b.dataset.bgrp);
+    if (!g) return;
+    b.textContent = g.label;
+    const availableInGroup = g.set.filter(s => {
+      const ch = bankChs.find(c => c.s === s);
+      return ch && Array.isArray(bankSeriesFor(ch, bankMode));
+    });
+    const effective = [...bankEnabled].filter(s => {
+      const ch = bankChs.find(c => c.s === s);
+      return ch && Array.isArray(bankSeriesFor(ch, bankMode));
+    });
+    const match = availableInGroup.length > 0 && effective.length === availableInGroup.length && availableInGroup.every(s => bankEnabled.has(s));
+    b.style.backgroundColor = match ? 'var(--secondary)' : 'var(--content)';
+    b.style.borderColor = match ? 'var(--primary)' : 'var(--border)';
+    b.style.color = 'var(--foreground)';
+  });
+
+  document.querySelectorAll('.bank-pill').forEach((b, idx) => {
+    const ch = bankChs[idx];
+    if (!ch) return;
+    const dot = b.querySelector('.ch-dot');
+    if (dot) dot.style.backgroundColor = pal[idx % pal.length];
+    const hasArr = Array.isArray(bankSeriesFor(ch, bankMode));
+    const na = !hasArr;
+    b.disabled = na;
+    b.title = na
+      ? (ch.isLF ? tr('LFE 掃頻為 20–120 Hz，請見分頁 2', 'LFE sweep is 20–120 Hz; see Tab 2') : tr('此聲道在目前模式尚無資料', 'No data for this channel in current mode'))
+      : (bankMode === 'after' ? pick(ch, 'afterLabel', '') : '');
+    const on = !na && bankEnabled.has(ch.s);
+    b.style.opacity = na ? '0.35' : (on ? '1' : '0.45');
+    b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+    b.style.backgroundColor = 'var(--content)';
+    b.style.cursor = na ? 'not-allowed' : 'pointer';
+    const tag = b.querySelector('.na-tag');
+    if (tag) {
+      if (na) {
+        tag.textContent = ch.isLF ? tr('·見分頁2', '·Tab 2') : tr('·無資料', '·N/A');
+        tag.classList.remove('hidden');
+      } else if (bankMode === 'after') {
+        tag.textContent = ch.afterPassed === true ? '·PASS' : tr('·原始', '·raw');
+        tag.classList.remove('hidden');
+      } else {
+        tag.classList.add('hidden');
+      }
+    }
+  });
+}
+
+function renderLocalizedChrome() {
+  document.documentElement.lang = LANG;
+  const m = DATA.meta || {};
+  const prof = m.profileName || tr('校準', 'Calibration');
+  document.title = tr(`Audio Matrix Router · ${prof} 頻譜總覽`, `Audio Matrix Router · ${prof} Spectrum Explorer`);
+  document.getElementById('hdr-title').textContent = tr(`Audio Matrix Router · ${prof} 頻譜總覽`, `Audio Matrix Router · ${prof} Spectrum Explorer`);
+  const srTxt = m.sampleRate ? `${(m.sampleRate / 1000).toFixed(m.sampleRate % 1000 === 0 ? 0 : 1)} kHz` : '—';
+  const tapTxt = m.tapCount ? `${m.tapCount.toLocaleString()} taps · ` : '';
+  const bankIDTxt = pick(m, 'bankID', tr('未掛載', 'Not Staged'));
+  document.getElementById('hdr-sub').innerHTML = tr(
+    `即時離線快照（純檢視、不影響播放）：Active FIR Bank (<span class="font-mono">${esc(bankIDTxt)}</span> · ${esc(tapTxt)}${esc(srTxt)})、Raw ESS、實測粉紅噪音、C/LFE 帶內量測與 Bass After（明確區分實測錄音、.amfir 濾波響應與離線預測）。`,
+    `Read-only offline snapshot (zero playback impact): Active FIR Bank (<span class="font-mono">${esc(bankIDTxt)}</span> · ${esc(tapTxt)}${esc(srTxt)}), Raw ESS, measured pink noise, C/LFE in-band alignment, and Bass After (explicitly separating captures, .amfir filter responses, and offline predictions).`
+  );
+  document.getElementById('hdr-badge-bank').textContent = m.bankPreTrimDB != null
+    ? `Bank Pre-Trim ${fmtNum(m.bankPreTrimDB)} dB` : tr('未掛載 FIR Bank', 'No Staged FIR Bank');
+  document.getElementById('hdr-badge-sub').textContent = pick(m, 'subSummary', tr('未設定 LFE / SUB', 'No LFE / SUB configured'));
+  document.getElementById('hdr-badge-time').textContent = tr(`快照 ${m.generatedAt || '—'}`, `Snapshot ${m.generatedAt || '—'}`);
+  document.getElementById('lang-toggle').textContent = isEn() ? '繁中' : 'EN';
+  const themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    const isLight = detectLightMode(getComputedStyle(document.documentElement));
+    themeBtn.textContent = isLight ? tr('☾ 深色', '☾ Dark') : tr('☀ 淺色', '☀ Light');
+    themeBtn.title = tr('切換淺色／深色外觀', 'Toggle Light / Dark appearance');
+  }
+
+  // KPI strip
+  const kpiWrap = document.getElementById('kpi-strip');
+  const kpis = Array.isArray(m.kpis) ? m.kpis : [];
+  kpiWrap.innerHTML = kpis.map(k => {
+    const toneClass = k.tone === 'success' ? 'text-[var(--success)]'
+      : (k.tone === 'warning' ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)]');
+    return `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2">
+      <div class="text-xs text-[var(--muted-foreground)]">${esc(pick(k, 'title'))}</div>
+      <div class="text-sm font-semibold font-mono tabular-nums ${toneClass} mt-0.5">${esc(pick(k, 'value'))}</div>
+    </div>`;
+  }).join('');
+
+  // Tab labels
+  document.getElementById('tab-lbl-xover').textContent = tr('1 · Bass After 交越與相位模擬', '1 · Bass After Crossover & Phase');
+  document.getElementById('tab-lbl-lfe').textContent = tr('2 · LFE / SUB 線性實測與 FIR', '2 · LFE / SUB Response & FIR');
+  document.getElementById('tab-lbl-bank').textContent = tr('3 · 全聲道 FIR Bank 與實測 After', '3 · Full FIR Bank & Measured After');
+  document.getElementById('tab-lbl-level').textContent = tr('4 · 500–2kHz 寬頻配平與粉紅噪音', '4 · 500–2kHz Level & Pink Noise');
+  document.getElementById('tab-lbl-inband').textContent = tr('5 · C vs LFE 帶內校準 (20–80 Hz)', '5 · C vs LFE In-Band (20–80 Hz)');
+
+  // Empty states
+  document.getElementById('xover-empty').textContent = tr(
+    '目前 Profile 尚未有成對的 Bass After（Main ＋ 合流）實測資料。請在「量測工作台 → 低頻管理交越 (Bass After)」完成量測後重新開啟頻譜總覽。',
+    'No paired Bass After (Main + Sum) captures yet in this Profile. Run Bass After in Measurement Workbench and reopen Spectrum Explorer.'
+  );
+  document.getElementById('lfe-empty').textContent = tr('目前 Profile 尚未設定或量測 LFE / SUB 聲道。', 'No LFE / SUB channel configured or measured in this Profile yet.');
+  document.getElementById('bank-empty').textContent = tr('目前 Profile 尚無已納入校準的有效聲道或 FIR / ESS 量測資料。', 'No included channels or FIR / ESS captures in this Profile yet.');
+  document.getElementById('level-empty').textContent = tr('目前 Profile 尚未有全頻聲道 Raw ESS 或寬頻配平資料。', 'No full-range Raw ESS or broadband level data in this Profile yet.');
+  document.getElementById('inband-empty').textContent = tr(
+    '目前 Profile 尚未完成 C vs LFE 帶內校準量測。請在「量測工作台 → LFE 帶內電平」完成量測後重新開啟頻譜總覽。',
+    'No C vs LFE In-Band Calibration data yet. Run LFE In-Band Level in Measurement Workbench and reopen Spectrum Explorer.'
+  );
+
+  // Tab 1 static labels
+  document.getElementById('xover-ch-lbl').textContent = tr('主聲道：', 'Main:');
+  document.getElementById('txt-skip60').textContent = tr('排除 60 Hz 市電單點 (模擬計算)', 'Exclude 60 Hz hum bin (simulation)');
+  document.getElementById('sim-header-lbl').textContent = tr(
+    '離線複數相位模擬器（拖曳滑桿或點擊／拖曳右下延遲掃描圖，即時預測各分頻點合流與相位損失）',
+    'Offline Complex Phase Simulator (drag slider or click/drag the delay sweep chart below to predict summation & phase loss)'
+  );
+  document.getElementById('xover-scope-lbl').textContent = tr('聯合掃描範圍：', 'Joint sweep scope:');
+  document.getElementById('xover-mag-title').textContent = tr(
+    '20–380 Hz 實測與複數模擬幅頻（dB · 共同聲學參考，未各自正規化）',
+    '20–380 Hz Measured & Simulated Magnitude (dB · common acoustic reference, unnormalized)'
+  );
+  if (hasXover) {
+    const scopeDefs = getScopeDefs();
+    document.querySelectorAll('.xscope-btn').forEach(b => {
+      const def = scopeDefs.find(s => s.id === b.dataset.xscope);
+      if (def) b.textContent = def.label;
+    });
+  }
+
+  // Tab 2 labels
+  if (hasLFE) {
+    const l = DATA.lfe;
+    document.getElementById('lfe-title').textContent = tr(
+      `${l.channelLabel} 線性實測與 FIR 濾波驗證（20–120 Hz 有效掃頻區）`,
+      `${l.channelLabel} Linear Capture & FIR Verification (20–120 Hz Sweep Band)`
+    );
+    document.getElementById('lfe-note').textContent = pick(l, 'summaryNote', '');
+    document.getElementById('lfe-txt-oldB').textContent = pick(l, 'oldBLabel', tr('舊 Before', 'Prior Before'));
+    document.getElementById('lfe-txt-newB').textContent = pick(l, 'newBLabel', tr('現行 Before', 'Active Before'));
+    document.getElementById('lfe-txt-after').textContent = pick(l, 'afterLabel', tr('實測 FIR After', 'Measured FIR After'));
+    document.getElementById('lfe-fir-title').textContent = tr('LFE FIR 濾波器幅頻響應（20–120 Hz）', 'LFE FIR Filter Magnitude Response (20–120 Hz)');
+  }
+
+  // Tab 3 mode labels
+  document.getElementById('bmode-fir').textContent = tr('.amfir 濾波響應', '.amfir Filter Response');
+  document.getElementById('bmode-pre').textContent = tr('校準前原始實測 (Before)', 'Uncorrected Room (Before)');
+  document.getElementById('bmode-post').textContent = tr('校準後離線預測 (+ 現行 Trim)', 'Predicted Post-FIR (+ Trim)');
+  const afterCnt = bankChs.filter(c => Array.isArray(c.after)).length;
+  document.getElementById('bmode-after').textContent = afterCnt > 0
+    ? tr(`實測 FIR After (${afterCnt})`, `Measured FIR After (${afterCnt})`)
+    : tr('實測 FIR After（尚無）', 'Measured FIR After (None)');
+
+  // Tab 4 labels & table
+  document.getElementById('zoom-title').textContent = tr(
+    '200–4,000 Hz 高解析實測房間曲線（1 kHz 單頻駐波 vs 500–2,000 Hz 寬頻帶）',
+    '200–4,000 Hz High-Res Room Curves (1 kHz Single-Tone vs 500–2,000 Hz Broadband)'
+  );
+  document.getElementById('zoom-sub').innerHTML = tr(
+    '紅虛線標示 <span class="font-mono">1,000 Hz</span> 單頻點，綠底標示 <span class="font-mono">500–2,000 Hz</span> 寬頻配平區帶；比較單頻點駐波谷／峰與寬頻平均能量的差異。',
+    'Red dashed line marks <span class="font-mono">1,000 Hz</span> single-tone sensitivity; green band highlights the <span class="font-mono">500–2,000 Hz</span> broadband level-matching region.'
+  );
+  document.getElementById('trims-title').textContent = tr(
+    '全頻喇叭現行套用 Trim vs ESS 500–2k Post-FIR 推算 Trim',
+    'Saved Full-Range Trim vs ESS 500–2k Post-FIR Estimate'
+  );
+  document.getElementById('pink-empty').textContent = tr(
+    '尚未於最新工作台群組量測全頻 500–2,000 Hz 粉紅噪音 Level。',
+    'No full-range 500–2,000 Hz pink-noise Level captures in the latest Workbench group yet.'
+  );
+  document.getElementById('pink-note').textContent = tr(
+    '註：粉紅噪音 Level 量測採 500–2,000 Hz 頻帶且旁路輸出 Trim；「差值」比較粉紅相對值與原始 ESS Pre-FIR 500–2,000 Hz 相對值，以檢驗兩套獨立量測是否一致。',
+    'Note: Pink-noise Level runs over 500–2,000 Hz bypassing output trims. Delta compares relative pink-noise levels against raw Pre-FIR ESS 500–2,000 Hz levels to cross-check both independent captures.'
+  );
+  if (hasLevel && zoomPink.length > 0) {
+    document.getElementById('pink-title').textContent = tr(
+      `最新實機 500–2,000 Hz 粉紅噪音 Level 驗證（${zoomPink.length} 聲道 · 旁路 Trim 原始相對讀值）`,
+      `Latest 500–2,000 Hz Pink-Noise Level Check (${zoomPink.length} ch · Untrimmed Relative Readings)`
+    );
+    document.getElementById('thead-pink').innerHTML = `<tr>
+      <th class="text-left px-2.5 py-1.5">${tr('聲道', 'Channel')}</th>
+      <th class="text-right px-2.5 py-1.5">${tr('粉紅 dBFS', 'Pink dBFS')}</th>
+      <th class="text-right px-2.5 py-1.5">${tr('粉紅相對', 'Pink Rel')}</th>
+      <th class="text-right px-2.5 py-1.5">ESS 500–2k</th>
+      <th class="text-right px-2.5 py-1.5">${tr('差值', 'Delta')}</th>
+      <th class="text-right px-2.5 py-1.5">${tr('現行 Trim', 'Saved Trim')}</th>
+    </tr>`;
+    document.getElementById('tbl-pink').innerHTML = zoomPink.map(r => {
+      const diff = r.essRel != null ? (r.pinkRel - r.essRel) : null;
+      const diffCls = diff == null ? 'text-[var(--muted-foreground)]'
+        : (Math.abs(diff) <= 1.2 ? 'text-[var(--success)]' : 'text-[var(--warning)]');
+      return `<tr>
+        <td class="px-2.5 py-1.5 font-semibold whitespace-nowrap">${esc(r.short)} <span class="text-[var(--muted-foreground)] font-normal">${esc(r.out)}</span></td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap">${fmtNum(r.pinkDBFS)}</td>
+        <td class="px-2.5 py-1.5 text-right font-semibold whitespace-nowrap">${fmtSigned(r.pinkRel)}</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap">${r.essRel != null ? fmtSigned(r.essRel) : '—'}</td>
+        <td class="px-2.5 py-1.5 text-right font-semibold whitespace-nowrap ${diffCls}">${diff != null ? fmtSigned(diff) + ' dB' : '—'}</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap text-[var(--muted-foreground)]">${fmtNum(r.savedTrim)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    document.getElementById('pink-title').textContent = tr('最新實機 500–2,000 Hz 粉紅噪音 Level 驗證', 'Latest 500–2,000 Hz Pink-Noise Level Check');
+  }
+
+  // Tab 5 labels & table
+  if (hasInBand) {
+    const ib = DATA.inband;
+    const fitTxt = (ib.fitBands || [50, 63, 80]).join(' / ');
+    document.getElementById('inband-title').textContent = tr(
+      `C vs LFE 帶內校準驗證（配平頻帶 ${fitTxt} Hz）`,
+      `C vs LFE In-Band Calibration Verification (Alignment Bands ${fitTxt} Hz)`
+    );
+    document.getElementById('inband-sub').textContent = tr(
+      '以中置 C 為基準於工作點實測（Wet FIR 100% · 旁路 Bass）；低 SNR (< 15 dB) 觀測頻帶以半透明虛線標示。',
+      'Measured at operating point against Center C (Wet FIR 100%, Bass bypassed); low-SNR (< 15 dB) observation bands are hatched.'
+    );
+    document.getElementById('inband-badge').textContent = tr(
+      `套用 ${fmtNum(ib.appliedDB, 3)} dB（試測 ${fmtNum(ib.trialDB, 3)} dB）`,
+      `Applied ${fmtNum(ib.appliedDB, 3)} dB (Trial ${fmtNum(ib.trialDB, 3)} dB)`
+    );
+    document.getElementById('thead-inband').innerHTML = `<tr>
+      <th class="text-left px-2.5 py-1.5">${tr('頻帶', 'Band')}</th>
+      <th class="text-right px-2.5 py-1.5">C (dBFS)</th>
+      <th class="text-right px-2.5 py-1.5">LFE (dBFS)</th>
+      <th class="text-right px-2.5 py-1.5">LFE − C</th>
+      <th class="text-right px-2.5 py-1.5">SNR (C / LFE)</th>
+      <th class="text-right px-2.5 py-1.5">${tr('重測差', 'Repeat Δ')}</th>
+      <th class="text-left px-2.5 py-1.5">${tr('角色', 'Role')}</th>
+    </tr>`;
+    document.getElementById('tbl-inband').innerHTML = ib.bands.map(b => {
+      const isFit = !!b.isFit;
+      const lowSnr = b.snrC < 15;
+      const roleTxt = isFit
+        ? tr('配平頻帶', 'Alignment Band')
+        : (lowSnr ? tr('觀測頻帶（C 低 SNR 雜訊底）', 'Observation (C low SNR floor)') : tr('觀測頻帶', 'Observation Band'));
+      return `<tr class="${isFit ? 'bg-[var(--content)]' : ''}">
+        <td class="px-2.5 py-1.5 font-semibold whitespace-nowrap">${b.hz} Hz</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap">${fmtNum(b.cDB)}</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap">${fmtNum(b.lfeDB)}</td>
+        <td class="px-2.5 py-1.5 text-right font-semibold whitespace-nowrap ${isFit ? (Math.abs(b.delta) <= 1.5 ? 'text-[var(--success)]' : 'text-[var(--warning)]') : ''}">${fmtSigned(b.delta)} dB</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap ${lowSnr ? 'text-[var(--warning)]' : ''}">${b.snrC.toFixed(1)} / ${b.snrL.toFixed(1)} dB</td>
+        <td class="px-2.5 py-1.5 text-right whitespace-nowrap">${b.spread.toFixed(2)} dB</td>
+        <td class="px-2.5 py-1.5 text-[var(--muted-foreground)] whitespace-nowrap">${esc(roleTxt)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function initUI() {
+  // Empty-state toggles
+  document.getElementById('xover-empty').classList.toggle('hidden', hasXover);
+  document.getElementById('xover-body').classList.toggle('hidden', !hasXover);
+  document.getElementById('lfe-empty').classList.toggle('hidden', hasLFE);
+  document.getElementById('lfe-body').classList.toggle('hidden', !hasLFE);
+  document.getElementById('bank-empty').classList.toggle('hidden', hasBank);
+  document.getElementById('bank-body').classList.toggle('hidden', !hasBank);
+  document.getElementById('level-empty').classList.toggle('hidden', hasLevel);
+  document.getElementById('level-body').classList.toggle('hidden', !hasLevel);
+  document.getElementById('inband-empty').classList.toggle('hidden', hasInBand);
+  document.getElementById('inband-body').classList.toggle('hidden', !hasInBand);
+
+  if (hasXover) {
+    const chWrap = document.getElementById('xover-ch-buttons');
+    xoverChannels.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.xch = c.key;
+      btn.className = 'xch-btn px-2.5 py-1 rounded-md text-xs font-medium border cursor-pointer';
+      btn.textContent = `${c.short} · ${c.out} (${Math.round(c.fc)}Hz)`;
+      btn.addEventListener('click', () => {
+        xoverKey = c.key;
+        syncXoverButtons();
+        drawXover();
+      });
+      chWrap.appendChild(btn);
+    });
+
+    const scopeWrap = document.getElementById('xover-scope-buttons');
+    const scopes = getScopeDefs();
+    xoverScope = scopes[0].id;
+    scopes.forEach(s => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.xscope = s.id;
+      btn.className = 'xscope-btn px-2 py-0.5 rounded-md text-xs border cursor-pointer';
+      btn.textContent = s.label;
+      btn.addEventListener('click', () => {
+        xoverScope = s.id;
+        syncXoverButtons();
+        drawXover();
+      });
+      scopeWrap.appendChild(btn);
+    });
+
+    document.getElementById('sim-delay').value = DATA.xover.curD.toFixed(2);
+    document.getElementById('sim-pol').checked = !!DATA.xover.curP;
+
+    document.getElementById('sim-delay').addEventListener('input', drawXover);
+    ['sim-pol', 'chk-old-sum', 'chk-skip60'].forEach(id => {
+      document.getElementById(id).addEventListener('change', drawXover);
+    });
+    document.getElementById('preset-cur').addEventListener('click', () => {
+      document.getElementById('sim-delay').value = DATA.xover.curD.toFixed(2);
+      document.getElementById('sim-pol').checked = !!DATA.xover.curP;
+      drawXover();
+    });
+    document.getElementById('preset-opt').addEventListener('click', e => {
+      const d = parseFloat(e.currentTarget.dataset.d || '0');
+      const p = e.currentTarget.dataset.p === '1';
+      document.getElementById('sim-delay').value = d.toFixed(2);
+      document.getElementById('sim-pol').checked = p;
+      drawXover();
+    });
+
+    const cv = document.getElementById('cv-xover-sweep');
+    const padL = 48, padR = 16;
+    function delayFromEvent(e) {
+      const r = cv.getBoundingClientRect();
+      const frac = (e.clientX - r.left - padL) / Math.max(1, r.width - padL - padR);
+      if (frac < 0 || frac > 1) return null;
+      return Math.round(frac * 30 * 100) / 100;
+    }
+    cv.addEventListener('pointerdown', e => {
+      const d = delayFromEvent(e);
+      if (d == null) return;
+      sweepDragging = true;
+      cv.setPointerCapture?.(e.pointerId);
+      document.getElementById('sim-delay').value = d.toFixed(2);
+      hoverState.sweepDelay = d;
+      drawXover();
+    });
+    cv.addEventListener('pointermove', e => {
+      const d = delayFromEvent(e);
+      if (sweepDragging) {
+        const clamped = d == null ? (e.clientX < cv.getBoundingClientRect().left + padL ? 0 : 30) : d;
+        document.getElementById('sim-delay').value = clamped.toFixed(2);
+        hoverState.sweepDelay = clamped;
+        drawXover();
+      } else if (hoverState.sweepDelay !== d) {
+        hoverState.sweepDelay = d;
+        drawXover();
+      }
+    });
+    const endDrag = () => { sweepDragging = false; };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+    cv.addEventListener('pointerleave', () => {
+      sweepDragging = false;
+      if (hoverState.sweepDelay !== null) { hoverState.sweepDelay = null; drawXover(); }
+    });
+  }
+
+  if (hasLFE) {
+    const l = DATA.lfe;
+    document.getElementById('lfe-lbl-oldB').classList.toggle('hidden', !Array.isArray(l.oldB));
+    document.getElementById('lfe-lbl-newB').classList.toggle('hidden', !Array.isArray(l.newB));
+    document.getElementById('lfe-lbl-after').classList.toggle('hidden', !Array.isArray(l.after));
+    ['lfe-s-oldB', 'lfe-s-newB', 'lfe-s-after'].forEach(id => document.getElementById(id).addEventListener('change', drawLFE));
+  }
+
+  if (hasBank) {
+    const grpWrap = document.getElementById('bank-group-buttons');
+    const groups = getBankGroups();
+    groups.forEach(g => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.bgrp = g.id;
+      btn.className = 'bgrp-btn px-2.5 py-1 rounded-md border cursor-pointer';
+      btn.textContent = g.label;
+      btn.addEventListener('click', () => {
+        bankEnabled = new Set(g.set);
+        syncBankButtons();
+        drawBank();
+      });
+      grpWrap.appendChild(btn);
+    });
+
+    const pills = document.getElementById('bank-pills');
+    bankChs.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.ch = c.s;
+      btn.className = 'bank-pill px-2.5 py-0.5 rounded-full border font-mono text-xs inline-flex items-center gap-1.5';
+      btn.innerHTML = `<span class="ch-dot inline-block w-2 h-2 rounded-full"></span><span>${esc(c.s)} (${esc(c.o)})</span><span class="na-tag hidden text-[var(--muted-foreground)]"></span>`;
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        if (bankEnabled.has(c.s)) bankEnabled.delete(c.s); else bankEnabled.add(c.s);
+        syncBankButtons();
+        drawBank();
+      });
+      pills.appendChild(btn);
+    });
+
+    document.querySelectorAll('.bmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        bankMode = btn.dataset.bmode;
+        syncBankButtons();
+        drawBank();
+      });
+    });
+  }
+
+  if (hasLevel) {
+    const hasPink = zoomPink.length > 0;
+    document.getElementById('pink-empty').classList.toggle('hidden', hasPink);
+    document.getElementById('pink-table-wrap').classList.toggle('hidden', !hasPink);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      syncTabs();
+      requestAnimationFrame(drawActive);
+    });
+  });
+
+  document.getElementById('lang-toggle').addEventListener('click', () => {
+    LANG = isEn() ? 'zh-Hant' : 'en-US';
+    renderLocalizedChrome();
+    syncBankButtons();
+    syncXoverButtons();
+    drawActive();
+  });
+
+  function bindLogHover(canvasId, getFreqs, getBounds, padL, padR, key, redraw) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    cv.addEventListener('pointermove', e => {
+      const freqs = getFreqs();
+      if (!freqs || freqs.length === 0) return;
+      const { fMin, fMax } = getBounds();
+      const r = cv.getBoundingClientRect();
+      const frac = (e.clientX - r.left - padL) / Math.max(1, r.width - padL - padR);
+      if (frac < 0 || frac > 1) {
+        if (hoverState[key] !== null) { hoverState[key] = null; redraw(); }
+        return;
+      }
+      const f = Math.pow(10, Math.log10(fMin) + frac * (Math.log10(fMax) - Math.log10(fMin)));
+      let best = 0, bd = 1e9;
+      for (let i = 0; i < freqs.length; i++) {
+        const d = Math.abs(Math.log10(freqs[i]) - Math.log10(f));
+        if (d < bd) { bd = d; best = i; }
+      }
+      if (hoverState[key] !== best) { hoverState[key] = best; redraw(); }
+    });
+    cv.addEventListener('pointerleave', () => {
+      if (hoverState[key] !== null) { hoverState[key] = null; redraw(); }
+    });
+  }
+
+  function bindBarHover(canvasId, count, padL, padR, key, redraw) {
+    const cv = document.getElementById(canvasId);
+    if (!cv || count <= 0) return;
+    cv.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect();
+      const frac = (e.clientX - r.left - padL) / Math.max(1, r.width - padL - padR);
+      const next = (frac >= 0 && frac <= 1) ? Math.min(count - 1, Math.floor(frac * count)) : null;
+      if (hoverState[key] !== next) { hoverState[key] = next; redraw(); }
+    });
+    cv.addEventListener('pointerleave', () => {
+      if (hoverState[key] !== null) { hoverState[key] = null; redraw(); }
+    });
+  }
+
+  if (hasXover) {
+    bindLogHover('cv-xover-mag', () => DATA.xover.f, () => ({ fMin: 20, fMax: 380 }), 48, 16, 'xoverIdx', drawXover);
+    bindLogHover('cv-xover-phase', () => DATA.xover.f, () => xoverPhaseBounds, 48, 16, 'xoverIdx', drawXover);
+  }
+  if (hasLFE) {
+    bindLogHover('cv-lfe-room', () => DATA.lfe.f, () => ({ fMin: 20, fMax: 120 }), 48, 16, 'lfeIdx', drawLFE);
+    bindLogHover('cv-lfe-fir', () => DATA.lfe.f, () => ({ fMin: 20, fMax: 120 }), 48, 16, 'lfeIdx', drawLFE);
+  }
+  if (hasBank) {
+    bindLogHover('cv-bank', () => DATA.bank.f, () => ({ fMin: 25, fMax: 18000 }), 48, 16, 'bankIdx', drawBank);
+  }
+  if (hasLevel) {
+    bindLogHover('cv-zoom', () => DATA.zoom.f, () => ({ fMin: 200, fMax: 4000 }), 48, 16, 'zoomIdx', drawLevel);
+    bindBarHover('cv-trims', zoomTrims.length, 44, 14, 'trimIdx', drawLevel);
+  }
+  if (hasInBand) {
+    bindBarHover('cv-inband', DATA.inband.bands.length, 52, 16, 'inbandIdx', drawInBand);
+  }
+
+  let rafId = null;
+  const scheduleDraw = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => { rafId = null; drawActive(); });
+  };
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(scheduleDraw).observe(document.getElementById('app-root'));
+  }
+  window.addEventListener('resize', scheduleDraw);
+  window.addEventListener('themechange', () => { renderLocalizedChrome(); syncBankButtons(); drawActive(); });
+  window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => { renderLocalizedChrome(); syncBankButtons(); drawActive(); });
+
+  renderLocalizedChrome();
+  syncTabs(); syncXoverButtons(); syncBankButtons();
+  scheduleDraw();
+}
+
+initUI();
+
+(function initStandaloneThemeToggle() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  const de = document.documentElement;
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  let saved = null;
+  try { saved = localStorage.getItem('amr-spectrum-theme'); } catch (_) {}
+  function apply(mode) {
+    de.classList.remove('light', 'dark');
+    if (mode === 'light') de.classList.add('light');
+    else if (mode === 'dark') de.classList.add('dark');
+    const isDark = mode === 'dark' || (mode !== 'light' && !!(mq && mq.matches));
+    btn.textContent = isDark ? tr('☀ 淺色', '☀ Light') : tr('☾ 深色', '☾ Dark');
+    syncBankButtons();
+    drawActive();
+  }
+  apply(saved);
+  btn.addEventListener('click', () => {
+    const currentlyLight = detectLightMode(getComputedStyle(de));
+    const next = currentlyLight ? 'dark' : 'light';
+    try { localStorage.setItem('amr-spectrum-theme', next); } catch (_) {}
+    apply(next);
+  });
+  mq?.addEventListener?.('change', () => {
+    let cur = null;
+    try { cur = localStorage.getItem('amr-spectrum-theme'); } catch (_) {}
+    if (!cur) apply(null);
+  });
+})();
+</script>
+</body>
+</html>

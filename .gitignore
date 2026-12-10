@@ -1,0 +1,35 @@
+.DS_Store
+/.build/
+/.manual-build/
+/build/
+/dist/
+/Releases/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.swp
+*.tmp
+
+# Audio captures, calibration measurements, FIR assets, and user records
+*.amrraw
+*.amfir
+*.amrrecording
+*.wav
+*.aiff
+*.mdat
+*.cal
+CalibrationRecords/
+
+# AI agent instructions, skills, local caches, and credentials
+AGENTS.md
+CLAUDE.md
+*.skill
+.claude/
+.codex/
+.cursor/
+.agent/
+.gemini/
+.env*
+*.pem
+*.p12
+*.key
